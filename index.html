@@ -85,6 +85,37 @@ nav button[aria-current=page]{color:var(--cream)}
 .pal div{flex:1}.pal b{display:block}.pal span{font-size:12px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translate(-50%,20px);opacity:0;background:var(--cream);color:var(--bg);font-weight:700;font-size:14px;padding:10px 18px;border-radius:99px;transition:.25s;pointer-events:none;z-index:9;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- workout player ---- */
+[hidden]{display:none!important}
+#player{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 8px) 20px calc(var(--safe-b) + 16px)}
+#player[hidden]{display:none}
+.pl-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px}
+.pl-top b{text-align:center;font-size:14px;color:var(--muted);font-weight:600}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--cream)}
+.icon-btn svg{width:22px;height:22px}
+.segs{display:flex;gap:4px;margin:6px 0 0}
+.segs i{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.segs i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--cream)}
+.stage{flex:1;min-height:200px;position:relative;margin:8px -20px 0}
+.stage .lbl{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;font-weight:700;color:var(--beige);letter-spacing:.02em}
+.pl-info{text-align:center}
+.pl-info h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.pl-info p{color:var(--muted);font-size:14px;margin-top:6px;min-height:42px}
+.big{font-size:68px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;text-align:center;margin-top:10px;color:var(--cream)}
+.big small{font-size:28px;color:var(--beige);font-weight:700}
+.unit{text-align:center;font-size:13px;color:var(--beige);font-weight:600;margin-top:4px}
+.bar{height:4px;border-radius:2px;background:var(--line);margin:16px auto 0;max-width:260px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--beige)}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:18px}
+.ctrls .main{width:72px;height:72px;border-radius:50%;background:var(--cream);color:var(--bg);display:grid;place-items:center}
+.ctrls .main svg{width:28px;height:28px}
+.ctrls .icon-btn{width:52px;height:52px;background:var(--card)}
+.skip{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;color:var(--beige);font-weight:700}
+.done{flex:1;display:grid;place-content:center;text-align:center;gap:10px}
+.done h2{font-size:40px;font-weight:800;letter-spacing:-.03em}
+.done p{color:var(--muted)}
+.done .play{margin:18px auto 0;background:var(--cream);color:var(--bg);height:52px;padding:0 28px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -146,6 +177,24 @@ nav button[aria-current=page]{color:var(--cream)}
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke-linecap="round"/></svg><span data-i="tabSet">Einstellungen</span></button>
 </nav>
 
+
+<section id="player" hidden aria-label="Workout">
+  <div class="pl-top"><button class="icon-btn" id="pl-close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="pl-count"></b><span></span></div>
+  <div class="segs" id="pl-segs"></div>
+  <div id="pl-run" style="display:contents">
+    <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div></div>
+    <div class="pl-info"><h2 id="pl-name"></h2><p id="pl-cue"></p></div>
+    <div class="big" id="pl-big"></div><div class="unit" id="pl-unit"></div>
+    <div class="ctrls">
+      <button class="icon-btn" id="pl-prev" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2v14H7zM20 5v14L10 12z"/></svg></button>
+      <button class="main" id="pl-play" aria-label="Pause"></button>
+      <button class="icon-btn" id="pl-next" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5h2v14h-2zM4 5v14l10-7z"/></svg></button>
+    </div>
+    <button class="skip" id="pl-skip" hidden></button>
+  </div>
+  <div class="done" id="pl-done" hidden><h2 id="pl-done-h"></h2><p id="pl-done-p"></p><button class="play" id="pl-done-b"></button></div>
+</section>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -198,5 +247,6 @@ render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
+<script type="module" src="js/player.js"></script>
 </body>
 </html>

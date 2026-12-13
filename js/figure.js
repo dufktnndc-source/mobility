@@ -1,0 +1,179 @@
+// Animated line-drawing figure (Three.js). Cream outline + beige muscle hints on navy.
+import * as THREE from '../vendor/three.module.min.js';
+
+const hx = h => new THREE.Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
+const deg = a => a * Math.PI / 180;
+
+// Bones posed by direction, parents first.
+const ORDER = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'neck01', 'head',
+  'upperleg01.R', 'upperleg02.R', 'lowerleg01.R', 'lowerleg02.R', 'foot.R',
+  'upperleg01.L', 'upperleg02.L', 'lowerleg01.L', 'lowerleg02.L', 'foot.L',
+  'upperarm01.L', 'upperarm02.L', 'lowerarm01.L', 'lowerarm02.L',
+  'upperarm01.R', 'upperarm02.R', 'lowerarm01.R', 'lowerarm02.R'];
+
+// Neutral standing pose; exercise keyframes override what they need.
+export const STAND = {
+  'spine05': [0, 1, 0], 'spine04': [0, 1, 0], 'spine03': [0, 1, 0], 'spine02': [0, 1, 0], 'spine01': [0, 1, 0], 'neck01': [0, 1, 0.05], 'head': [0, 1, 0.1],
+  'upperleg01.R': [0, -1, 0], 'upperleg02.R': [0, -1, 0], 'lowerleg01.R': [0, -1, 0], 'lowerleg02.R': [0, -1, 0], 'foot.R': [0, -0.25, 1],
+  'upperleg01.L': [0, -1, 0], 'upperleg02.L': [0, -1, 0], 'lowerleg01.L': [0, -1, 0], 'lowerleg02.L': [0, -1, 0], 'foot.L': [0, -0.25, 1],
+  'upperarm01.L': [0.15, -1, 0], 'upperarm02.L': [0.15, -1, 0], 'lowerarm01.L': [0.1, -1, 0.1], 'lowerarm02.L': [0.1, -1, 0.1],
+  'upperarm01.R': [-0.15, -1, 0], 'upperarm02.R': [-0.15, -1, 0], 'lowerarm01.R': [-0.1, -1, 0.1], 'lowerarm02.R': [-0.1, -1, 0.1]
+};
+
+let dataPromise;
+const loadData = url => dataPromise ||= fetch(url).then(r => r.json());
+
+export class FigureView {
+  constructor(container, { dataUrl = 'figure/figure.json' } = {}) {
+    this.el = container; this.dataUrl = dataUrl; this.playing = false; this.t = 0; this.ready = this.init();
+  }
+
+  async init() {
+    const d = await loadData(this.dataUrl);
+    const r = this.r = new THREE.WebGLRenderer({ antialias: false });
+    r.setPixelRatio(Math.min(2, devicePixelRatio || 1));this.pr = r.getPixelRatio();
+    this.el.appendChild(r.domElement);
+    r.domElement.style.cssText = 'display:block;width:100%;height:100%';
+    this.scene = new THREE.Scene();
+    this.cam = new THREE.PerspectiveCamera(30, 1, 1, 200);
+
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(d.pos, 3)); g.setIndex(d.idx);
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(d.si, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(d.sw, 4));
+    g.computeVertexNormals();
+    const bones = d.bones.map(b => { const o = new THREE.Bone(); o.name = b.name; return o; });
+    this.tails = {};
+    d.bones.forEach((b, i) => {
+      const o = bones[i], h = new THREE.Vector3(...b.head);
+      if (b.parent < 0) o.position.copy(h);
+      else { o.position.copy(h).sub(new THREE.Vector3(...d.bones[b.parent].head)); bones[b.parent].add(o); }
+      const t = new THREE.Object3D(); t.position.set(...b.tail).sub(h); o.add(t); this.tails[b.name] = t;
+    });
+    const mesh = this.mesh = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial({ color: 0 }));
+    mesh.add(bones[0]); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
+    this.scene.add(mesh);
+    this.byName = Object.fromEntries(bones.map(b => [b.name, b]));
+    this.rest = bones.map(b => [b, b.quaternion.clone()]);
+
+    // muscle hint ribbons, skinned to the same skeleton
+    const lp = [], li = [], lw = [], idx = []; let base = 0; const LW = 0.045;
+    for (const L of d.lines) {
+      const n = L.length;
+      for (let i = 0; i < n; i++) {
+        const p = new THREE.Vector3(...L[i].p), nr = new THREE.Vector3(...L[i].n);
+        const a = new THREE.Vector3(...L[Math.max(0, i - 1)].p), b = new THREE.Vector3(...L[Math.min(n - 1, i + 1)].p);
+        const sd = new THREE.Vector3().crossVectors(b.sub(a).normalize(), nr).normalize();
+        const w = LW * Math.pow(Math.sin(Math.PI * (i + 0.5) / n), 0.6);
+        for (const k of [-1, 1]) { const q = p.clone().addScaledVector(sd, w * k); lp.push(q.x, q.y, q.z); li.push(...L[i].si); lw.push(...L[i].sw); }
+        if (i < n - 1) { const v = base + i * 2; idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
+      }
+      base += n * 2;
+    }
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setIndex(idx);
+    lg.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(li, 4));
+    lg.setAttribute('skinWeight', new THREE.Float32BufferAttribute(lw, 4));
+    this.lines = new THREE.SkinnedMesh(lg, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    mesh.add(this.lines); this.lines.bind(mesh.skeleton, mesh.bindMatrix);
+
+    this.nMat = new THREE.MeshNormalMaterial();
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: { tM: { value: null }, tN: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() },
+        navy: { value: hx(0x0F1B33) }, cream: { value: hx(0xF5EFE3) }, beige: { value: hx(0xD9C8A9) }, near: { value: 1 }, far: { value: 200 }, th: { value: 1.6 } },
+      vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position,1.);}',
+      fragmentShader: `uniform sampler2D tM,tN,tD;uniform vec2 px;uniform vec3 navy,cream,beige;uniform float near,far,th;varying vec2 v;
+        float ld(vec2 p){float z=texture2D(tD,p).x;return (2.*near*far)/(far+near-(z*2.-1.)*(far-near));}
+        float a(vec2 p){return texture2D(tN,p).a;}
+        void main(){vec2 o=px*th;float d0=ld(v),dm=0.,cm=0.;
+          for(int i=0;i<8;i++){float an=float(i)*.785398;vec2 q=v+vec2(cos(an),sin(an))*o;dm=max(dm,abs(ld(q)-d0)/d0);cm=max(cm,abs(a(q)-a(v)));}
+          float sil=max(cm,smoothstep(.035,.06,dm));
+          vec3 col=mix(navy,beige,texture2D(tM,v).r);col=mix(col,cream,sil);gl_FragColor=vec4(col,1.);}`
+    }));
+    this.s2 = new THREE.Scene(); this.s2.add(this.quad);
+    this.oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this._q = new THREE.Quaternion(); this._a = new THREE.Vector3(); this._b = new THREE.Vector3(); this._pq = new THREE.Quaternion(); this._wq = new THREE.Quaternion();
+    new ResizeObserver(() => this.resize()).observe(this.el);
+    this.resize();
+    const loop = now => {
+      const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0; this.last = now;
+      if (this.playing && this.ex) { this.t += dt; this.draw(); }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  resize() {
+    const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
+    if (w === this.w && h === this.h) return;
+    this.w = w; this.h = h; this.r.setSize(w, h, false);
+    const pr = this.r.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr);
+    for (const k of ['rtN', 'rtM']) this[k]?.dispose();
+    this.rtN = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType }); this.rtN.depthTexture = new THREE.DepthTexture(W, H);
+    this.rtM = new THREE.WebGLRenderTarget(W, H);
+    const u = this.quad.material.uniforms; u.tN.value = this.rtN.texture; u.tD.value = this.rtN.depthTexture; u.tM.value = this.rtM.texture; u.px.value.set(1 / W, 1 / H); u.th.value = 0.9 * pr;
+    this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    if (this.ex) { this.frame(); this.draw(); }
+  }
+
+  aim(n, dir) {
+    const b = this.byName[n], { _q, _a, _b, _pq, _wq } = this;
+    b.getWorldPosition(_a); this.tails[n].getWorldPosition(_b);
+    _q.setFromUnitVectors(_b.sub(_a).normalize(), new THREE.Vector3(...dir).normalize());
+    b.getWorldQuaternion(_wq); b.parent.getWorldQuaternion(_pq);
+    b.quaternion.copy(_pq.invert().multiply(_q).multiply(_wq));
+    b.updateMatrixWorld(true);
+  }
+
+  // phase 0..1 through one repetition
+  pose(ph) {
+    const ex = this.ex, keys = ex.keys, k = keys.length;
+    // ping-pong between first and last key with eased timing; supports 2+ keys
+    const tt = (0.5 - 0.5 * Math.cos(ph * 2 * Math.PI)) * (k - 1);
+    const i = Math.min(k - 2, Math.floor(tt)), f = tt - i;
+    for (const [b, q] of this.rest) b.quaternion.copy(q);
+    this.mesh.position.set(0, 0, 0); this.mesh.updateMatrixWorld(true);
+    const A = { ...STAND, ...keys[i] }, B = { ...STAND, ...keys[i + 1] };
+    const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q = new THREE.Quaternion();
+    for (const n of ORDER) {
+      v1.set(...A[n]).normalize(); v2.set(...B[n]).normalize();
+      q.setFromUnitVectors(v1, v2); const qi = new THREE.Quaternion().slerp(q, f);
+      this.aim(n, v1.clone().applyQuaternion(qi).toArray());
+    }
+    this.mesh.updateMatrixWorld(true);
+    // ground contact: lowest of feet / knees touches the floor, anchor foot stays put
+    const p = new THREE.Vector3(); let low = Infinity;
+    for (const [n, off] of ex.contacts || [['foot.R', 0.75], ['foot.L', 0.75]]) { this.byName[n].getWorldPosition(p); low = Math.min(low, p.y - off); }
+    this.byName[ex.anchor || 'foot.R'].getWorldPosition(p);
+    if (this.z0 === undefined) this.z0 = p.z;
+    this.mesh.position.set(0, -low, this.z0 - p.z); this.mesh.updateMatrixWorld(true);
+  }
+
+  frame() { // frame the camera on the exercise's range of motion
+    const box = new THREE.Box3();
+    for (const ph of [0, 0.25, 0.5]) { this.pose(ph); box.union(new THREE.Box3().setFromObject(this.mesh, true)); }
+    const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+    const yaw = deg(this.ex.yaw ?? 70), fov = deg(this.cam.fov);
+    const needH = sz.y * 1.12, needW = Math.max(sz.z, sz.x) * 1.12;
+    const dist = Math.max(needH / 2 / Math.tan(fov / 2), needW / 2 / (Math.tan(fov / 2) * this.cam.aspect)) + Math.max(sz.x, sz.z) / 2;
+    this.cam.position.set(c.x + Math.sin(yaw) * dist, c.y + 1, c.z + Math.cos(yaw) * dist); this.cam.lookAt(c);
+  }
+
+  async setExercise(ex) {
+    await this.ready;
+    this.ex = ex; this.t = 0; this.z0 = undefined; this.frame(); this.draw();
+  }
+
+  get rep() { return this.ex ? this.t / (this.ex.period || 4) : 0; }
+
+  draw() {
+    const { r, scene, cam } = this;
+    this.pose((this.t / (this.ex.period || 4)) % 1);
+    r.setClearColor(0, 0);
+    this.lines.visible = false; scene.overrideMaterial = this.nMat;
+    r.setRenderTarget(this.rtN); r.clear(); r.render(scene, cam);
+    scene.overrideMaterial = null; this.lines.visible = true;
+    r.setRenderTarget(this.rtM); r.setClearColor(0, 1); r.clear(); r.render(scene, cam);
+    r.setRenderTarget(null); r.setClearColor(0x0F1B33, 1); r.render(this.s2, this.oc);
+  }
+}
