@@ -39,19 +39,34 @@ const HF_B = {
   ...arm('L', [0.12, 1, -0.06], [0.05, 1, -0.06])
 };
 
-// 2 · 90/90 hip switches (seated, knees tip side to side)
-const SW_A = {
-  ...spine([[0, 1, 0.12], [0, 1, 0.12], [0, 1, 0.1], [0, 1, 0.08], [0, 1, 0.05]], [0, 1, 0.1], [0, 1, 0.15]),
-  ...leg('R', [-0.4, -0.12, 0.9], [0.9, -0.06, 0.4], [0.55, -0.25, 0.8]),
-  ...leg('L', [0.9, -0.12, 0.4], [0.4, -0.06, -0.9], [0.25, -0.35, -0.9]),
-  ...arm('R', [-0.2, -1, 0.35], [0.2, -0.5, 1]), ...arm('L', [0.2, -1, 0.35], [-0.2, -0.5, 1])
-};
-const SW_M = {
-  ...spine([[0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]], [0, 1, 0.05], [0, 1, 0.1]),
-  ...leg('R', [-0.4, 0.5, 0.77], [-0.05, -0.97, 0.22], [0, -0.25, 1]),
-  ...leg('L', [0.4, 0.5, 0.77], [0.05, -0.97, 0.22], [0, -0.25, 1]),
-  ...arm('R', [-0.2, -1, 0.35], [0.2, -0.5, 1]), ...arm('L', [0.2, -1, 0.35], [-0.2, -0.5, 1])
-};
+// 2 · 90/90 hip switches: feet stay planted, both knees rotate around the hip–foot line from one side to the other
+const V = { add: (a, b) => a.map((x, i) => x + b[i]), sub: (a, b) => a.map((x, i) => x - b[i]), mul: (a, k) => a.map(x => x * k),
+  dot: (a, b) => a.reduce((s, x, i) => s + x * b[i], 0), cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]] };
+V.len = a => Math.hypot(...a); V.n = a => V.mul(a, 1 / V.len(a));
+function switchKeys(n = 9) {
+  const LT = 4.2, LS = 4.34, KNEE_Y = 0.45; // thigh, shin length; knee height when it rests on the floor
+  const legs = { R: { H: [-1.06, 0.99, -0.05], F: [-3.9, 0.62, 4.4] }, L: { H: [1.06, 0.99, -0.05], F: [3.9, 0.62, 4.4] } };
+  for (const g of Object.values(legs)) {
+    const d = V.sub(g.F, g.H), dl = V.len(d), u = V.n(d), a = (LT * LT - LS * LS + dl * dl) / (2 * dl);
+    g.C = V.add(g.H, V.mul(u, a)); g.r = Math.sqrt(LT * LT - a * a);
+    g.v1 = V.n(V.sub([0, 1, 0], V.mul(u, u[1]))); g.v2 = V.n(V.cross(u, g.v1)); if (g.v2[0] < 0) g.v2 = V.mul(g.v2, -1);
+    g.max = Math.acos(Math.max(-1, Math.min(1, (KNEE_Y - g.C[1]) / (g.r * g.v1[1]))));
+  }
+  const keys = [];
+  for (let k = 0; k < n; k++) {
+    const s = 1 - 2 * k / (n - 1), key = {
+      ...spine([[0, 1, 0.04], [0, 1, 0.04], [0, 1, 0.03], [0, 1, 0.02], [0, 1, 0.02]], [0, 1, 0.08], [0, 1, 0.12]),
+      ...arm('R', [-0.3, -0.88, -0.38], [-0.06, -0.97, -0.22]), ...arm('L', [0.3, -0.88, -0.38], [0.06, -0.97, -0.22])
+    };
+    for (const [side, g] of Object.entries(legs)) {
+      const phi = s * Math.min(g.max, 1.75), K = V.add(g.C, V.add(V.mul(g.v1, g.r * Math.cos(phi)), V.mul(g.v2, g.r * Math.sin(phi))));
+      const sx = side === 'L' ? 1 : -1;
+      Object.assign(key, leg(side, V.n(V.sub(K, g.H)), V.n(V.sub(g.F, K)), [sx * 0.3 + 0.35 * Math.sin(phi), -0.35, 0.88]));
+    }
+    keys.push(key);
+  }
+  return keys;
+}
 
 // 3 · supine hamstring stretch with band (right leg up)
 const SUP = d => rx(d, -90);
@@ -89,15 +104,17 @@ const RQ = {
   root: PR(ROOT), ...spine([[0, 0.22, 1], [0, 0.26, 1], [0, 0.3, 1], [0, 0.34, 1], [0, 0.38, 1]], [0, 0.45, 1], [0, 0.3, 1]),
   ...leg('R', [0, -0.12, -1], [0, -0.08, -1], [0, -0.55, -0.83]),
   ...leg('L', [0.8, -0.22, -0.55], [0.15, -0.12, -1], [0, -0.6, -0.8]),
-  ...arm('R', [-0.08, -1, 0.05], [0.18, -0.04, 1]), ...arm('L', [0.08, -1, 0.05], [-0.18, -0.04, 1])
+  ...arm('R', [-0.08, -1, -0.35], [0.18, -0.04, 1]), ...arm('L', [0.08, -1, -0.35], [-0.18, -0.04, 1])
 };
+const RQ_B = { ...RQ, ...arm('R', [-0.08, -1, 0.45], [0.18, -0.04, 1]), ...arm('L', [0.08, -1, 0.45], [-0.18, -0.04, 1]) };
 // 5b · foam roller, calf (seated, hips up on the hands, right calf on the roller)
 const RC = {
   root: rx(ROOT, -35), ...spine([[0, 0.8, -0.6], [0, 0.82, -0.57], [0, 0.85, -0.52], [0, 0.88, -0.47], [0, 0.9, -0.42]], [0, 1, -0.1], [0, 1, 0.1]),
   ...leg('R', [0, -0.12, 1], [0, -0.04, 1], [0, 1, 0.25]),
-  ...leg('L', [0.12, 0.4, 0.9], [0.04, -0.95, 0.3], [0, -0.25, 1]),
-  ...arm('R', [-0.15, -0.9, -0.4], [-0.05, -0.96, -0.28]), ...arm('L', [0.15, -0.9, -0.4], [0.05, -0.96, -0.28])
+  ...leg('L', [-0.12, -0.02, 1], [-0.1, 0.06, 1], [0, 1, 0.25]),
+  ...arm('R', [-0.15, -0.97, -0.1], [-0.05, -0.99, -0.05]), ...arm('L', [0.15, -0.97, -0.1], [0.05, -0.99, -0.05])
 };
+const RC_B = { ...RC, root: rx(ROOT, -40), ...arm('R', [-0.15, -0.85, -0.5], [-0.05, -0.92, -0.38]), ...arm('L', [0.15, -0.85, -0.5], [0.05, -0.92, -0.38]) };
 
 // 6 · kneeling sit (seiza)
 const KS_A = {
@@ -112,47 +129,47 @@ export const EXERCISES = {
   'hip-flexor': {
     name: { de: 'Hüftbeuger-Dehnung im Kniestand', en: 'Half-kneeling hip flexor stretch' },
     cue: { de: 'Po anspannen, Becken einrollen, minimal nach vorn schieben, hinteren Arm hoch.', en: 'Squeeze your glutes, tuck the pelvis, shift slightly forward, back arm up.' },
-    keys: [HF_A, HF_B], period: 5, yaw: 70, side: 'L', mirrorYaw: true,
+    keys: [HF_A, HF_A], period: 5, yaw: 70, side: 'L', mirrorYaw: true,
     contacts: [['foot.R', 0.75], ['lowerleg01.L', 0.5]], anchor: 'foot.R'
   },
   'hip-switch': {
     name: { de: '90/90 Hip Switches', en: '90/90 hip switches' },
     cue: { de: 'Knie von Seite zu Seite kippen, Oberkörper bleibt aufrecht.', en: 'Tip both knees side to side, keep your chest tall.' },
-    keys: [SW_A, SW_M, mirrorKey(SW_A)], period: 6, perCycle: 2, yaw: 10, camUp: 9,
-    contacts: [['upperleg01.R', 1.0], ['upperleg01.L', 1.0], ['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'root'
+    keys: switchKeys(), period: 6, perCycle: 2, yaw: 25, camUp: 5,
+    contacts: [['upperleg01.R', 1.05], ['upperleg01.L', 1.05]], anchor: 'root'
   },
   'hamstring-band': {
     name: { de: 'Beinbeuger-Dehnung mit Band', en: 'Hamstring stretch with band' },
     cue: { de: 'Bein gestreckt hochziehen, gegen das Band drücken, dann tiefer gehen.', en: 'Pull the straight leg up, press into the band, then go deeper.' },
-    keys: [HB_A, HB_B], period: 8, yaw: 80, side: 'R', mirrorYaw: true,
+    keys: [HB_B, HB_B], period: 8, grip: ['L', 'R'], yaw: 80, side: 'R', mirrorYaw: true,
     contacts: [['spine02', 1.0], ['root', 1.1], ['lowerleg02.L', 0.45], ['head', 0.9]], anchor: 'root',
-    props: [{ type: 'band', from: ['lowerarm02.L', 'lowerarm02.R'], to: 'foot.R' }]
+    props: [{ type: 'band', from: ['metacarpal3.L', 'metacarpal3.R'], to: 'foot.R' }]
   },
   'squat-hold': {
     name: { de: 'Hocke halten', en: 'Deep squat hold' },
     cue: { de: 'Fersen erhöht, tief runter, Ellbogen drücken die Knie sanft nach außen.', en: 'Heels raised, sink deep, elbows gently press the knees out.' },
-    keys: [SQ_A, SQ_B], period: 5, yaw: 40,
+    keys: [SQ_B, SQ_B], period: 5, yaw: 40,
     contacts: [['toe1-1.R', 0.25], ['toe1-1.L', 0.25]], anchor: 'root',
-    props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.R'], offset: [0, -1.15, 0.15] }, { type: 'block', heels: ['foot.L', 'foot.R'] }]
+    props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.R'], offset: [0, -1.15, 0.15] }]
   },
   'roll-quad': {
     name: { de: 'Faszienrolle Oberschenkel vorne', en: 'Foam roll front thigh' },
     cue: { de: 'Langsam rollen, an festen Stellen kurz bleiben und atmen.', en: 'Roll slowly, pause on tight spots and breathe.' },
-    keys: [RQ, RQ], period: 4, yaw: 75, side: 'R', mirrorYaw: true,
+    keys: [RQ, RQ_B], period: 4, yaw: 75, side: 'R', mirrorYaw: true,
     contacts: [['lowerarm01.R', 0.45], ['lowerarm01.L', 0.45]], anchor: 'lowerarm01.R',
-    props: [{ type: 'roller', bone: 'upperleg02.R', along: [-0.4, 0.85], gap: 1.75 }]
+    props: [{ type: 'roller', bone: 'upperleg02.R', fixAt: 0.25, f: 0.3, gap: 1.75 }]
   },
   'roll-calf': {
     name: { de: 'Faszienrolle Wade', en: 'Foam roll calf' },
     cue: { de: 'Langsam rollen, an festen Stellen kurz bleiben und atmen.', en: 'Roll slowly, pause on tight spots and breathe.' },
-    keys: [RC, RC], period: 4, yaw: 75, side: 'R', mirrorYaw: true,
-    contacts: [['wrist.R', 0.25], ['wrist.L', 0.25], ['foot.L', 0.75]], anchor: 'foot.L',
-    props: [{ type: 'roller', bone: 'lowerleg01.R', along: [0.1, 1.6], gap: 1.25 }]
+    keys: [RC, RC_B], period: 4, yaw: 75, side: 'R', mirrorYaw: true,
+    contacts: [['wrist.R', 0.25], ['wrist.L', 0.25]], anchor: 'wrist.R',
+    props: [{ type: 'roller', bone: 'lowerleg01.R', fixAt: 0.25, f: 0.6, gap: 1.25 }]
   },
   'kneeling-sit': {
     name: { de: 'Kniesitz', en: 'Kneeling sit' },
     cue: { de: 'Po auf die Fersen, Fußrücken flach, Oberkörper aufrecht. Zu intensiv? Kissen zwischen Po und Fersen.', en: 'Sit back on your heels, tops of the feet flat, chest tall. Too intense? Put a cushion between seat and heels.' },
-    keys: [KS_A, KS_B], period: 5, yaw: 70,
+    keys: [KS_A, KS_A], period: 5, yaw: 70,
     contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['foot.R', 0.35], ['foot.L', 0.35]], anchor: 'lowerleg01.R'
   },
   // kept for the #demo link
