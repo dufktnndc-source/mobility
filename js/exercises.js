@@ -20,6 +20,7 @@ export const EXERCISES = {
   'lunge-reach': {
     name: { de: 'Dynamischer Ausfallschritt', en: 'Dynamic lunge with reach' },
     cue: { de: 'Hüfte langsam nach vorne schieben, Arm lang nach oben strecken.', en: 'Slowly shift your hips forward and reach long overhead.' },
+    muscles: ['rfem', 'tfl', 'sart', 'abs3', 'abs4', 'oblique', 'serratus'],
     keys: [LUNGE_A, LUNGE_B], period: 4.5, yaw: 70,
     contacts: [['foot.R', 0.75], ['lowerleg01.L', 0.5]], anchor: 'foot.R'
   }

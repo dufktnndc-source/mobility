@@ -1,6 +1,7 @@
 // Workout player: animated figure, timer or rep counter, rest phases, controls.
 import { FigureView } from './figure.js';
 import { EXERCISES } from './exercises.js';
+import { muscleMap } from './musclemap.js';
 
 const S = {
   de: { of: 'von', ready: 'Bereit machen', rest: 'Pause', next: 'Als Nächstes', sec: 'Sekunden', reps: 'Wiederholungen', skip: 'Überspringen',
@@ -40,6 +41,7 @@ async function enter(k, ph) {
   $('pl-count').textContent = `${i + 1} ${t.of} ${W.steps.length}`;
   $('pl-name').textContent = e.name[lang()];
   $('pl-cue').textContent = e.cue[lang()];
+  $('pl-mm').innerHTML = muscleMap(e.muscles || []);
   $('pl-skip').hidden = phase === 'work';
   const resting = phase === 'rest';
   $('player').classList.toggle('resting', resting); $('pl-rest').hidden = !resting;

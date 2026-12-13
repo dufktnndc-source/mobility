@@ -90,14 +90,17 @@ nav button[aria-current=page]{color:var(--cream)}
 [hidden]{display:none!important}
 #player{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 8px) 20px calc(var(--safe-b) + 16px)}
 #player[hidden]{display:none}
-.pl-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px}
-.pl-top b{text-align:center;font-size:14px;color:var(--muted);font-weight:600}
+.pl-top{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;height:36px}
+.pl-top b{text-align:center;font-size:12px;color:var(--muted);font-weight:600}
+.pl-top .icon-btn{width:36px;height:36px}.pl-top .icon-btn svg{width:18px;height:18px}
 .icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--cream)}
 .icon-btn svg{width:22px;height:22px}
-.segs{display:flex;gap:4px;margin:6px 0 0}
-.segs i{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.segs{display:flex;gap:3px;margin:4px 0 0}
+.segs i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
 .segs i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--cream)}
 .stage{flex:1;min-height:260px;position:relative;margin:4px -20px 0}
+.stage .mm{position:absolute;right:20px;top:10px;width:46px;z-index:1;opacity:.95}
+.stage .mm svg{display:block;width:100%;height:auto}
 .stage .lbl{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;font-weight:700;color:var(--beige);letter-spacing:.02em}
 .pl-info{text-align:center}
 .pl-info h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
@@ -189,7 +192,7 @@ nav button[aria-current=page]{color:var(--cream)}
   <div class="pl-top"><button class="icon-btn" id="pl-close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="pl-count"></b><span></span></div>
   <div class="segs" id="pl-segs"></div>
   <div id="pl-run" style="display:contents">
-    <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div></div>
+    <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div><div class="mm" id="pl-mm"></div></div>
     <div class="pl-info"><h2 id="pl-name"></h2><p id="pl-cue"></p></div>
     <div class="big" id="pl-big"></div><div class="unit" id="pl-unit"></div>
     <div class="ctrls">
