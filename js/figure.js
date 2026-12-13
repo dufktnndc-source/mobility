@@ -5,7 +5,7 @@ const hx = h => new THREE.Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 25
 const deg = a => a * Math.PI / 180;
 
 // Bones posed by direction, parents first.
-const ORDER = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'neck01', 'head',
+const ORDER = ['root', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'neck01', 'head',
   'upperleg01.R', 'upperleg02.R', 'lowerleg01.R', 'lowerleg02.R', 'foot.R',
   'upperleg01.L', 'upperleg02.L', 'lowerleg01.L', 'lowerleg02.L', 'foot.L',
   'upperarm01.L', 'upperarm02.L', 'lowerarm01.L', 'lowerarm02.L',
@@ -13,6 +13,7 @@ const ORDER = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'neck01', 
 
 // Neutral standing pose; exercise keyframes override what they need.
 export const STAND = {
+  'root': [0, 0.268, 0.963],
   'spine05': [0, 1, 0], 'spine04': [0, 1, 0], 'spine03': [0, 1, 0], 'spine02': [0, 1, 0], 'spine01': [0, 1, 0], 'neck01': [0, 1, 0.05], 'head': [0, 1, 0.1],
   'upperleg01.R': [0, -1, 0], 'upperleg02.R': [0, -1, 0], 'lowerleg01.R': [0, -1, 0], 'lowerleg02.R': [0, -1, 0], 'foot.R': [0, -0.25, 1],
   'upperleg01.L': [0, -1, 0], 'upperleg02.L': [0, -1, 0], 'lowerleg01.L': [0, -1, 0], 'lowerleg02.L': [0, -1, 0], 'foot.L': [0, -0.25, 1],
@@ -77,6 +78,9 @@ export class FigureView {
     this.lines = new THREE.SkinnedMesh(lg, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     mesh.add(this.lines); this.lines.bind(mesh.skeleton, mesh.bindMatrix);
 
+    // props (band, kettlebell, roller, block): solid props get an outline, the band is drawn as a beige line
+    this.props = new THREE.Group(); this.bands = new THREE.Group(); this.scene.add(this.props, this.bands);
+    this.black = new THREE.MeshBasicMaterial({ color: 0 }); this.white = new THREE.MeshBasicMaterial({ color: 0xffffff });
     this.nMat = new THREE.MeshNormalMaterial();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: { tM: { value: null }, tN: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() },
@@ -147,32 +151,85 @@ export class FigureView {
     this.byName[ex.anchor || 'foot.R'].getWorldPosition(p);
     if (this.z0 === undefined) this.z0 = p.z;
     this.mesh.position.set(0, -low, this.z0 - p.z); this.mesh.updateMatrixWorld(true);
+    this.updateProps(ph);
+  }
+
+  pt(n, f = 0) { // world point along a bone (0 = head, 1 = tail)
+    const a = this.byName[n].getWorldPosition(new THREE.Vector3()), b = this.tails[n].getWorldPosition(new THREE.Vector3());
+    return a.lerp(b, f);
+  }
+
+  buildProps() {
+    for (const g of [this.props, this.bands]) while (g.children.length) g.children.pop().traverse(o => o.geometry?.dispose());
+    for (const pr of this.ex.props || []) {
+      if (pr.type === 'band') for (let k = 0; k < 2; k++) this.bands.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), this.white));
+      if (pr.type === 'kettlebell') {
+        const g = new THREE.Group(); g.userData = pr;
+        const body = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), this.black); body.scale.y = 0.95;
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.13, 10, 24, Math.PI), this.black); handle.position.y = 0.85;
+        const l = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.5, 8), this.black), r = l.clone(); l.position.set(0.62, 0.65, 0); r.position.set(-0.62, 0.65, 0);
+        g.add(body, handle, l, r); this.props.add(g);
+      }
+      if (pr.type === 'roller') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.6, 28), this.black); m.rotation.z = Math.PI / 2; m.userData = pr; this.props.add(m); }
+      if (pr.type === 'block') { const m = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.45, 1.5), this.black); m.userData = pr; this.props.add(m); }
+    }
+    this.props.traverse(o => { if (o.isMesh) o.material = this.black; });
+  }
+
+  updateProps(ph) {
+    const up = new THREE.Vector3(0, 1, 0);
+    let bi = 0;
+    for (const pr of this.ex.props || []) {
+      if (pr.type === 'band') {
+        const end = this.pt(pr.to, pr.toF ?? 0.8);
+        for (const n of pr.from) {
+          const m = this.bands.children[bi++], a = this.pt(n, 1), d = end.clone().sub(a);
+          m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, d.length(), 1); m.quaternion.setFromUnitVectors(up, d.normalize());
+        }
+      }
+    }
+    for (const m of this.props.children) {
+      const pr = m.userData;
+      if (pr.type === 'kettlebell') {
+        const a = this.pt(pr.hands[0], 1), b = this.pt(pr.hands[1], 1);
+        m.position.copy(a.add(b).multiplyScalar(0.5)).add(new THREE.Vector3(...(pr.offset || [0, -0.9, 0.2])));
+      }
+      if (pr.type === 'roller') {
+        const s = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI), f = pr.along[0] + (pr.along[1] - pr.along[0]) * s;
+        m.position.copy(this.pt(pr.bone, f)).add(new THREE.Vector3(0, -(pr.gap ?? 1.4), 0));
+      }
+      if (pr.type === 'block') {
+        const a = this.pt(pr.heels[0], 0), b = this.pt(pr.heels[1], 0);
+        m.position.copy(a.add(b).multiplyScalar(0.5)).add(new THREE.Vector3(0, -(pr.gap ?? 0.75), pr.dz ?? -0.2));
+      }
+    }
+    this.props.updateMatrixWorld(true); this.bands.updateMatrixWorld(true);
   }
 
   frame() { // frame the camera on the exercise's range of motion
     const box = new THREE.Box3();
-    for (const ph of [0, 0.25, 0.5]) { this.pose(ph); box.union(new THREE.Box3().setFromObject(this.mesh, true)); }
+    for (const ph of [0, 0.25, 0.5]) { this.pose(ph); box.union(new THREE.Box3().setFromObject(this.mesh, true)); if (this.props.children.length) box.union(new THREE.Box3().setFromObject(this.props)); }
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
     const yaw = deg(this.ex.yaw ?? 70), fov = deg(this.cam.fov);
     const needH = sz.y * 1.04, needW = Math.max(sz.z, sz.x) * 1.04;
     const dist = Math.max(needH / 2 / Math.tan(fov / 2), needW / 2 / (Math.tan(fov / 2) * this.cam.aspect)) + Math.max(sz.x, sz.z) / 4;
-    this.cam.position.set(c.x + Math.sin(yaw) * dist, c.y + 1, c.z + Math.cos(yaw) * dist); this.cam.lookAt(c);
+    const up = this.ex.camUp ?? 1; this.cam.position.set(c.x + Math.sin(yaw) * dist, c.y + up, c.z + Math.cos(yaw) * dist); this.cam.lookAt(c);
   }
 
   async setExercise(ex) {
     await this.ready;
-    this.ex = ex; this.t = 0; this.z0 = undefined; this.frame(); this.draw();
+    this.ex = ex; this.t = 0; this.z0 = undefined; this.buildProps(); this.frame(); this.draw();
   }
 
-  get rep() { return this.ex ? this.t / (this.ex.period || 4) : 0; }
+  get rep() { return this.ex ? this.t / (this.ex.period || 4) * (this.ex.perCycle || 1) : 0; }
 
   draw() {
     const { r, scene, cam } = this;
     this.pose((this.t / (this.ex.period || 4)) % 1);
     r.setClearColor(0, 0);
-    this.lines.visible = false; scene.overrideMaterial = this.nMat;
+    this.lines.visible = false; this.bands.visible = false; scene.overrideMaterial = this.nMat;
     r.setRenderTarget(this.rtN); r.clear(); r.render(scene, cam);
-    scene.overrideMaterial = null; this.lines.visible = true;
+    scene.overrideMaterial = null; this.lines.visible = true; this.bands.visible = true;
     r.setRenderTarget(this.rtM); r.setClearColor(0, 1); r.clear(); r.render(scene, cam);
     r.setRenderTarget(null); r.setClearColor(0x0F1B33, 1); r.render(this.s2, this.oc);
   }

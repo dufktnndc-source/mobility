@@ -138,9 +138,9 @@ nav button[aria-current=page]{color:var(--cream)}
     <div class="tx">
       <span class="kick" data-i="routine">Routine</span>
       <h2>Daily</h2>
-      <p class="sub" data-i="noEx">Noch keine Übungen hinterlegt</p>
-      <div class="meta"><span data-i="dailyMeta">0 Übungen · 0 Min</span>
-        <button class="play" disabled><span data-i="start">Starten</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <p class="sub" id="daily-sub">Noch keine Übungen hinterlegt</p>
+      <div class="meta"><span id="daily-meta">0 Übungen · 0 Min</span>
+        <button class="play" id="start-daily" disabled><span data-i="start">Starten</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </div>
   </article>
   <div class="stats">
@@ -150,7 +150,7 @@ nav button[aria-current=page]{color:var(--cream)}
   </div>
   <div class="sec"><h3 data-i="myRoutines">Meine Routinen</h3></div>
   <div class="tiles">
-    <button class="tile soon-btn"><i class="th"></i><div><b>Daily</b><span data-i="exCount">0 Übungen</span></div></button>
+    <button class="tile" id="tile-daily"><i class="th"></i><div><b>Daily</b><span id="daily-count">0 Übungen</span></div></button>
     <button class="tile add soon-btn"><i class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><div><b data-i="newRoutine">Neue Routine</b></div></button>
   </div>
 </main>
@@ -198,12 +198,12 @@ nav button[aria-current=page]{color:var(--cream)}
 <script>
 {
 const T={
- de:{routine:'Routine',dailySub:'Deine tägliche Routine',noEx:'Noch keine Übungen hinterlegt',dailyMeta:'0 Übungen · 0 Min',start:'Starten',
+ de:{routine:'Routine',dailySub:'Hüfte · Beinbeuger · Sprunggelenk',noEx:'Noch keine Übungen hinterlegt',dailyMeta:'0 Übungen · 0 Min',start:'Starten',
   sWork:'Workouts',sMin:'Minuten',sStreak:'Tage Serie',myRoutines:'Meine Routinen',newRoutine:'Neue Routine',exCount:'0 Übungen',focus:'Fokusbereiche',soon:'Bald',
   tabHome:'Start',tabLib:'Übungen',tabProg:'Fortschritt',tabSet:'Einstellungen',libSoon:'Hier findest du bald alle Übungen.',progSoon:'Hier siehst du bald deinen Fortschritt.',
   langLabel:'Sprache',comingSoon:'Kommt bald',morning:'Guten Morgen',day:'Guten Tag',evening:'Guten Abend',
   days:['Mo','Di','Mi','Do','Fr','Sa','So'],areas:['Hüfte','Rücken','Schultern','Nacken','Beine','Ganzkörper'],ex:'Übungen',locale:'de-DE'},
- en:{routine:'Routine',dailySub:'Your daily routine',noEx:'No exercises added yet',dailyMeta:'0 exercises · 0 min',start:'Start',
+ en:{routine:'Routine',dailySub:'Hips · hamstrings · ankles',noEx:'No exercises added yet',dailyMeta:'0 exercises · 0 min',start:'Start',
   sWork:'Workouts',sMin:'Minutes',sStreak:'Day streak',myRoutines:'My routines',newRoutine:'New routine',exCount:'0 exercises',focus:'Focus areas',soon:'Soon',
   tabHome:'Home',tabLib:'Exercises',tabProg:'Progress',tabSet:'Settings',libSoon:'All exercises will be here soon.',progSoon:'Your progress will show here soon.',
   langLabel:'Language',comingSoon:'Coming soon',morning:'Good morning',day:'Good afternoon',evening:'Good evening',
@@ -219,6 +219,10 @@ function render(){
   document.querySelectorAll('[data-i]').forEach(e=>{if(t[e.dataset.i])e.textContent=t[e.dataset.i]});
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   const h=now.getHours();
+  const di=window.dailyInfo;
+  $('#daily-sub').textContent=di?t.dailySub:t.noEx;
+  $('#daily-meta').textContent=di?`${di.n} ${t.ex} · ${di.min} Min`:t.dailyMeta;
+  $('#daily-count').textContent=`${di?di.n:0} ${t.ex}`;
   $('#greet').textContent=(h<11?t.morning:h<18?t.day:t.evening)+'.';
   $('#date').textContent=now.toLocaleDateString(t.locale,{weekday:'long',day:'numeric',month:'long'});
   const wd=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-wd);
@@ -232,6 +236,7 @@ document.addEventListener('click',e=>{
     document.querySelectorAll('nav button').forEach(b=>b.removeAttribute('aria-current'));v.setAttribute('aria-current','page');scrollTo(0,0);return}
   if(e.target.closest('.soon-btn'))toast(T[lang].comingSoon);
 });
+window.rerender=render;
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }

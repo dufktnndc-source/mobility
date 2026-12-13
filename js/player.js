@@ -1,12 +1,13 @@
 // Workout player: animated figure, timer or rep counter, rest phases, controls.
 import { FigureView } from './figure.js';
-import { EXERCISES } from './exercises.js';
+import { EXERCISES, forSide } from './exercises.js';
+import { ROUTINES, minutes } from './routines.js';
 
 const S = {
   de: { of: 'von', ready: 'Bereit machen', rest: 'Pause', next: 'Als Nächstes', sec: 'Sekunden', reps: 'Wiederholungen', skip: 'Überspringen',
-    done: 'Geschafft!', doneP: m => `${m} Min · gut gemacht.`, close: 'Fertig', pause: 'Pause', play: 'Weiter' },
+    left: 'links', right: 'rechts', done: 'Geschafft!', doneP: m => `${m} Min · gut gemacht.`, close: 'Fertig', pause: 'Pause', play: 'Weiter' },
   en: { of: 'of', ready: 'Get ready', rest: 'Rest', next: 'Up next', sec: 'seconds', reps: 'reps', skip: 'Skip',
-    done: 'Done!', doneP: m => `${m} min · well done.`, close: 'Finish', pause: 'Pause', play: 'Resume' }
+    left: 'left', right: 'right', done: 'Done!', doneP: m => `${m} min · well done.`, close: 'Finish', pause: 'Pause', play: 'Resume' }
 };
 const $ = id => document.getElementById(id);
 const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'de');
@@ -29,7 +30,8 @@ function beep(f = 880) {
 }
 
 function step() { return W.steps[i]; }
-function ex() { return EXERCISES[step().id]; }
+function ex() { const st = step(); return forSide(EXERCISES[st.id], st.side); }
+function title(st) { const t = S[lang()], n = EXERCISES[st.id].name[lang()]; return st.side ? `${n} · ${st.side === 'L' ? t.left : t.right}` : n; }
 
 function renderSegs() {
   $('pl-segs').innerHTML = W.steps.map((_, k) => `<i style="--p:${k < i ? 100 : 0}%"></i>`).join('');
@@ -39,12 +41,12 @@ async function enter(k, ph) {
   i = k; phase = ph; const t = S[lang()], st = step(), e = ex();
   renderSegs();
   $('pl-count').textContent = `${i + 1} / ${W.steps.length}`;
-  $('pl-name').textContent = e.name[lang()];
+  $('pl-name').textContent = title(st);
   $('pl-cue').textContent = e.cue[lang()];
   $('pl-skip').hidden = phase === 'work';
   const resting = phase === 'rest';
   $('player').classList.toggle('resting', resting); $('pl-rest').hidden = !resting;
-  $('pl-rest-h').textContent = t.rest; $('pl-rest-n').textContent = t.next; $('pl-rest-x').textContent = e.name[lang()]; $('pl-rest-skip').innerHTML = t.skip + ARROW;
+  $('pl-rest-h').textContent = t.rest; $('pl-rest-n').textContent = t.next; $('pl-rest-x').textContent = title(st); $('pl-rest-skip').innerHTML = t.skip + ARROW;
   $('pl-skip').innerHTML = t.skip + ARROW;
   $('pl-lbl').textContent = phase === 'ready' ? t.ready : '';
   left = phase === 'ready' ? 3 : phase === 'rest' ? (W.rest || 10) : (st.mode === 'time' ? st.secs : st.reps);
@@ -130,4 +132,10 @@ $('pl-done-b').onclick = close;
 const DEMO = { rest: 10, steps: [{ id: 'lunge-reach', mode: 'time', secs: 30 }, { id: 'lunge-reach', mode: 'reps', reps: 6 }] };
 window.startWorkout = startWorkout;
 const fromHash = () => { if (location.hash === '#demo') startWorkout(DEMO); };
+
+// Home screen: Daily routine
+const daily = ROUTINES.daily;
+window.dailyInfo = { n: daily.count, min: minutes(daily) };
+window.rerender?.();
+for (const id of ['start-daily', 'tile-daily']) { const b = document.getElementById(id); if (b) { b.disabled = false; b.onclick = () => startWorkout(daily); } }
 addEventListener('hashchange', fromHash); fromHash();

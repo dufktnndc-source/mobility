@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Figur-Vorschau</title>
+<style>body{margin:0;background:#0F1B33;color:#F5EFE3;font:600 13px system-ui}#s{position:absolute;left:-9999px;width:360px;height:420px}#g{display:flex;flex-wrap:wrap}#g div{width:240px}#g img{width:240px;display:block}</style></head><body>
+<div id="s"></div><div id="g"></div>
+<script type="module">
+// Development preview: tools/preview.html?ex=hip-flexor&side=R&n=5 shows n phases of one exercise.
+import { FigureView } from '../js/figure.js';
+import { EXERCISES, forSide } from '../js/exercises.js';
+const q = new URLSearchParams(location.search), n = +(q.get('n') || 5);
+document.querySelectorAll('style')[0].textContent += `#g div,#g img{width:${q.get('w') || 240}px}`;
+const fig = new FigureView(document.getElementById('s'), { dataUrl: '../figure/figure.json' });
+const ids = (q.get('ex') || Object.keys(EXERCISES).join(',')).split(',');
+for (const id of ids) {
+  const ex = forSide(EXERCISES[id], q.get('side'));
+  await fig.setExercise(ex);
+  for (let k = 0; k < n; k++) {
+    fig.t = (ex.period || 4) * k / (2 * (n - 1)); fig.draw();
+    const d = document.createElement('div'); d.innerHTML = `<img src="${fig.r.domElement.toDataURL()}">${id} ${k}`; document.getElementById('g').append(d);
+  }
+}
+window.done = true;
+</script></body></html>
