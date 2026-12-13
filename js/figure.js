@@ -154,8 +154,8 @@ export class FigureView {
     for (const ph of [0, 0.25, 0.5]) { this.pose(ph); box.union(new THREE.Box3().setFromObject(this.mesh, true)); }
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
     const yaw = deg(this.ex.yaw ?? 70), fov = deg(this.cam.fov);
-    const needH = sz.y * 1.12, needW = Math.max(sz.z, sz.x) * 1.12;
-    const dist = Math.max(needH / 2 / Math.tan(fov / 2), needW / 2 / (Math.tan(fov / 2) * this.cam.aspect)) + Math.max(sz.x, sz.z) / 2;
+    const needH = sz.y * 1.04, needW = Math.max(sz.z, sz.x) * 1.04;
+    const dist = Math.max(needH / 2 / Math.tan(fov / 2), needW / 2 / (Math.tan(fov / 2) * this.cam.aspect)) + Math.max(sz.x, sz.z) / 4;
     this.cam.position.set(c.x + Math.sin(yaw) * dist, c.y + 1, c.z + Math.cos(yaw) * dist); this.cam.lookAt(c);
   }
 
