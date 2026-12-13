@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mobility</title>
-<meta name="claude:search" content="Mobility ist eine minimalistische Handy-Web-App für Dehn- und Mobility-Workouts. Auf der Startseite stehen die Routine Daily, eine Wochenübersicht, Statistiken und Fokusbereiche. Navyblauer Hintergrund mit Creme- und Beigetönen, umschaltbar zwischen Deutsch und Englisch.">
+<meta name="claude:search" content="Mobility ist eine minimalistische Handy-Web-App für Dehn- und Mobility-Workouts. Auf der Startseite stehen die Routine Daily, eine Wochenübersicht, Statistiken und die eigenen Routinen. Navyblauer Hintergrund mit Creme- und Beigetönen, umschaltbar zwischen Deutsch und Englisch.">
 <meta name="theme-color" content="#0F1B33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
   --bg:#0F1B33;--card:#18284A;--line:#263A62;--cream:#F5EFE3;--beige:#D9C8A9;--muted:#9AA6BF;
@@ -23,56 +23,50 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--cream);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;
-  padding:calc(var(--safe-t) + 12px) 20px calc(var(--safe-b) + 96px);max-width:560px;margin-inline:auto}
+  padding:calc(var(--safe-t) + 12px) 20px calc(var(--safe-b) + 82px);max-width:560px;margin-inline:auto}
 h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--beige);outline-offset:3px;border-radius:12px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
 .logo{font-weight:800;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .logo svg{width:26px;height:26px}
-.lang{display:flex;background:var(--card);border-radius:99px;padding:3px}
-.lang button{min-width:44px;height:34px;border-radius:99px;font-size:13px;font-weight:700;color:var(--muted)}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px}
+.lang button{min-width:42px;height:32px;border-radius:99px;font-size:13px;font-weight:700;color:var(--muted)}
 .lang button[aria-pressed=true]{background:var(--cream);color:var(--bg)}
-.hello{margin:22px 0 18px}
-.hello p{color:var(--muted);font-size:14px}
-.hello h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin-top:4px}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:22px}
-.day{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--muted)}
-.day i{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--cream);font-size:13px}
-.day.today i{background:var(--beige);border-color:var(--beige);color:var(--bg)}
-.hero{background:var(--cream);color:var(--bg);border-radius:28px;padding:22px;position:relative;overflow:hidden;min-height:250px;display:flex;flex-direction:column}
-.hero .tag{font-size:12px;font-weight:700;background:var(--bg);color:var(--cream);align-self:flex-start;padding:5px 11px;border-radius:99px}
-.hero h2{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:16px}
-.hero .sub{font-size:15px;opacity:.7;margin-top:6px;max-width:62%}
-.hero .meta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px}
-.hero .meta span{font-size:13px;font-weight:600;opacity:.65}
-.hero svg.fig{position:absolute;right:16px;top:16px;width:30%;max-width:118px;height:auto;color:var(--bg)}
-.play{height:48px;padding:0 20px;border-radius:99px;background:var(--bg);color:var(--cream);font-weight:700;display:flex;align-items:center;gap:8px}
-.play:disabled{opacity:.35;cursor:default}
-.empty{margin-top:10px;max-width:64%;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;opacity:.75}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 28px}
-.stat{background:var(--card);border-radius:var(--r);padding:14px}
-.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1}
-.stat span{font-size:12px;color:var(--muted)}
-.sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px}
-.sec h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
-.sec small{font-size:13px;color:var(--muted)}
-.list{display:grid;gap:10px;margin-bottom:28px}
-.row{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r);padding:14px;min-height:68px;text-align:left;width:100%}
-.row .ic{width:42px;height:42px;border-radius:14px;background:var(--beige);color:var(--bg);display:grid;place-items:center;font-weight:800;flex:none}
-.row div{flex:1}
-.row b{display:block;font-weight:700}
-.row span{font-size:13px;color:var(--muted)}
-.add{border:1.5px dashed var(--line);background:none;justify-content:center;color:var(--beige);font-weight:700;min-height:56px}
-.areas{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px 28px;padding:0 20px;scroll-padding-inline:20px;scrollbar-width:none}
-.areas::-webkit-scrollbar{display:none}
-.area{flex:none;width:128px;scroll-snap-align:start;background:var(--card);border-radius:var(--r);padding:14px;display:grid;gap:22px;text-align:left}
-.area svg{width:34px;height:34px;color:var(--beige)}
-.area b{font-weight:700;font-size:15px}
-.area span{display:block;font-size:12px;color:var(--muted)}
-nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(var(--safe-b) + 6px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5}
-nav button{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0;min-height:52px}
-nav button svg{width:24px;height:24px}
+.kick{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}
+#v-home:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - var(--safe-t) - var(--safe-b) - 142px);min-height:470px}
+.hello{margin:14px 0 0}
+.hello h1{font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.day{display:grid;justify-items:center;gap:1px;font-size:10px;font-weight:600;color:var(--muted);padding:7px 0;border-radius:12px}
+.day i{font-style:normal;font-weight:500;color:var(--cream);font-size:15px}
+.day.today{background:var(--cream);color:var(--bg)}.day.today i{color:var(--bg);font-weight:800}
+.hero{flex:1;min-height:200px;position:relative;margin-top:16px;border-radius:30px;overflow:hidden;background:linear-gradient(160deg,#1C2E55,#121F3B);border:1px solid var(--line)}
+.hero .fig{position:absolute;left:34%;right:-4px;top:12px;bottom:96px;background:url(figure/hero.png) right center/contain no-repeat;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.hero .tx{position:absolute;left:20px;right:20px;bottom:20px}
+.hero h2{font-size:68px;font-weight:800;letter-spacing:-.05em;line-height:.85;margin-top:6px}
+.hero .sub{color:var(--muted);font-size:13px;margin-top:8px}
+.hero .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.hero .meta span{font-size:13px;font-weight:600;color:var(--beige)}
+.play{height:48px;padding:0 20px;border-radius:99px;background:var(--cream);color:var(--bg);font-weight:800;display:flex;align-items:center;gap:8px;flex:none}
+.play svg{width:20px;height:20px}
+.play:disabled{opacity:.45;cursor:default}
+.stats{display:flex;justify-content:space-between;margin-top:14px;padding:0 4px}
+.stat{display:flex;align-items:baseline;gap:6px}
+.stat b{font-size:26px;font-weight:200;letter-spacing:-.03em;line-height:1}
+.stat span{font-size:11px;color:var(--muted);font-weight:600}
+.sec{margin:16px 0 10px}
+.sec h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:18px;text-align:left}
+.tile b{display:block;font-size:15px;line-height:1.2}.tile span{font-size:11px;color:var(--muted)}
+.tile .th{width:40px;height:40px;border-radius:11px;background:var(--card) url(figure/hero.png) center/80% no-repeat;flex:none}
+.tile .pl{width:40px;height:40px;border-radius:11px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--beige);flex:none}
+.tile .pl svg{width:20px;height:20px}
+.tile.add b{font-weight:500;color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(var(--safe-b) + 6px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5}
+nav button{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted);padding:6px 0;min-height:52px}
+nav button svg{width:22px;height:22px}
 nav button[aria-current=page]{color:var(--cream)}
 .view[hidden]{display:none}
 .soon{text-align:center;padding:80px 20px;color:var(--muted)}
@@ -90,40 +84,40 @@ nav button[aria-current=page]{color:var(--cream)}
 [hidden]{display:none!important}
 #player{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 8px) 20px calc(var(--safe-b) + 16px)}
 #player[hidden]{display:none}
-.pl-top{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;height:36px}
-.pl-top b{text-align:center;font-size:12px;color:var(--muted);font-weight:600}
-.pl-top .icon-btn{width:36px;height:36px}.pl-top .icon-btn svg{width:18px;height:18px}
+.pl-top{display:flex;justify-content:space-between;align-items:center;height:36px}
+.pl-top b{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.pl-top .icon-btn{width:36px;height:36px;margin-left:-8px}.pl-top .icon-btn svg{width:20px;height:20px}
 .icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--cream)}
 .icon-btn svg{width:22px;height:22px}
-.segs{display:flex;gap:3px;margin:4px 0 0}
-.segs i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.segs{display:flex;gap:4px;margin:8px 0 0}
+.segs i{flex:1;height:2px;background:var(--line);overflow:hidden;position:relative}
 .segs i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--cream)}
-.stage{flex:1;min-height:260px;position:relative;margin:4px -20px 0}
-.stage .lbl{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;font-weight:700;color:var(--beige);letter-spacing:.02em}
-.pl-info{text-align:center}
-.pl-info h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-.pl-info p{color:var(--muted);font-size:14px;margin-top:4px;min-height:40px}
-.big{font-size:60px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;text-align:center;margin-top:10px;color:var(--cream)}
-.big small{font-size:28px;color:var(--beige);font-weight:700}
-.unit{text-align:center;font-size:13px;color:var(--beige);font-weight:600;margin-top:4px}
-.bar{height:4px;border-radius:2px;background:var(--line);margin:16px auto 0;max-width:260px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--beige)}
-.ctrls{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:14px}
-.ctrls .main{width:72px;height:72px;border-radius:50%;background:var(--cream);color:var(--bg);display:grid;place-items:center}
-.ctrls .main svg{width:28px;height:28px}
-.ctrls .icon-btn{width:52px;height:52px;background:var(--card)}
-.skip{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;color:var(--beige);font-weight:700}
-.rest{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.rest h2{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--cream)}
-.rest .rt{font-size:96px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:18px;color:var(--beige);font-variant-numeric:tabular-nums}
-.rest .nx{margin-top:28px;font-size:14px;color:var(--muted)}
-.rest .nx b{display:block;color:var(--cream);font-size:17px;margin-top:4px}
-.rest .sm{margin-top:26px;height:40px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);color:var(--beige);font-size:14px;font-weight:700}
-#player.resting .stage,#player.resting .pl-info,#player.resting .big,#player.resting .unit,#player.resting .ctrls,#player.resting .skip{display:none}
-.done{flex:1;display:grid;place-content:center;text-align:center;gap:10px}
-.done h2{font-size:40px;font-weight:800;letter-spacing:-.03em}
-.done p{color:var(--muted)}
-.done .play{margin:18px auto 0;background:var(--cream);color:var(--bg);height:52px;padding:0 28px}
+.stage{flex:1;min-height:240px;position:relative;margin:4px -20px 0}
+.stage .lbl{position:absolute;left:20px;top:14px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}
+.pl-info h2{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.02;max-width:280px}
+.pl-info p{color:var(--muted);font-size:14px;margin-top:8px;max-width:300px;min-height:42px}
+.pl-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.big{font-size:56px;font-weight:300;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--cream);white-space:nowrap}
+.big small{font-size:24px;color:var(--beige);font-weight:400;letter-spacing:0}
+.unit{font-size:12px;color:var(--beige);font-weight:600;margin-top:8px}
+.ctrls{display:flex;align-items:center;gap:10px;flex:none}
+.ctrls .main{width:64px;height:64px;border-radius:50%;background:var(--cream);color:var(--bg);display:grid;place-items:center}
+.ctrls .main svg{width:26px;height:26px}
+.ctrls .icon-btn{width:48px;height:48px;border:1px solid var(--line)}
+.ctrls .icon-btn svg{width:20px;height:20px}
+.skip{position:absolute;right:20px;bottom:8px;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;color:var(--beige);font-weight:700;font-size:14px}
+.skip svg,.rest .sm svg{width:20px;height:20px}
+.rest{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.rest h2{font-size:96px;font-weight:800;letter-spacing:-.05em;line-height:.9;color:var(--cream)}
+.rest .rt{font-size:124px;font-weight:200;letter-spacing:-.06em;line-height:1;color:var(--beige);font-variant-numeric:tabular-nums}
+.rest .nx{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rest .nx span{color:var(--muted);font-size:13px}.rest .nx b{display:block;font-size:19px;margin-top:2px;color:var(--cream)}
+.rest .sm{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--beige);font-weight:700;font-size:14px;flex:none}
+#player.resting .stage,#player.resting .pl-info,#player.resting .pl-row{display:none}
+.done{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.done h2{font-size:72px;font-weight:800;letter-spacing:-.05em;line-height:.95}
+.done p{color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
+.done .play{margin-top:16px;align-self:flex-start;height:52px;padding:0 28px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -137,34 +131,28 @@ nav button[aria-current=page]{color:var(--cream)}
 </header>
 
 <main id="v-home" class="view">
-  <section class="hello"><p id="date"></p><h1 id="greet"></h1></section>
-
+  <section class="hello"><p class="kick" id="date"></p><h1 id="greet"></h1></section>
   <div class="week" id="week"></div>
-
   <article class="hero">
-    <span class="tag" data-i="routine">Routine</span>
-    <h2>Daily</h2>
-    <p class="sub" data-i="dailySub">Deine tägliche Routine</p>
-    <svg class="fig" viewBox="0 0 100 150" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="38" cy="24" r="9"/><path d="M45 34q10 26 8 52M53 86l-11 54M53 86l12 54M46 40q14-22 0-32Q34 2 22 12M50 52l14 10-8 12M36 140h8M64 140h9"/></svg>
-    <p class="empty"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01" stroke-linecap="round"/></svg><span data-i="noEx">Noch keine Übungen hinterlegt</span></p>
-    <div class="meta"><span data-i="dailyMeta">0 Übungen · 0 Min</span>
-      <button class="play" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span data-i="start">Starten</span></button></div>
+    <div class="fig" aria-hidden="true"></div>
+    <div class="tx">
+      <span class="kick" data-i="routine">Routine</span>
+      <h2>Daily</h2>
+      <p class="sub" data-i="noEx">Noch keine Übungen hinterlegt</p>
+      <div class="meta"><span data-i="dailyMeta">0 Übungen · 0 Min</span>
+        <button class="play" disabled><span data-i="start">Starten</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
   </article>
-
   <div class="stats">
     <div class="stat"><b>0</b><span data-i="sWork">Workouts</span></div>
     <div class="stat"><b>0</b><span data-i="sMin">Minuten</span></div>
     <div class="stat"><b>0</b><span data-i="sStreak">Tage Serie</span></div>
   </div>
-
-  <div class="sec"><h3 data-i="myRoutines">Meine Routinen</h3><small>1</small></div>
-  <div class="list">
-    <button class="row"><span class="ic">D</span><div><b>Daily</b><span data-i="dailyMeta">0 Übungen · 0 Min</span></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button class="row add soon-btn" data-i="newRoutine">+ Neue Routine</button>
+  <div class="sec"><h3 data-i="myRoutines">Meine Routinen</h3></div>
+  <div class="tiles">
+    <button class="tile soon-btn"><i class="th"></i><div><b>Daily</b><span data-i="exCount">0 Übungen</span></div></button>
+    <button class="tile add soon-btn"><i class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><div><b data-i="newRoutine">Neue Routine</b></div></button>
   </div>
-
-  <div class="sec"><h3 data-i="focus">Fokusbereiche</h3><small data-i="soon">Bald</small></div>
-  <div class="areas" id="areas"></div>
 </main>
 
 <main id="v-lib" class="view soon" hidden><h1 data-i="tabLib">Übungen</h1><p data-i="libSoon">Hier findest du bald alle Übungen.</p></main>
@@ -187,20 +175,21 @@ nav button[aria-current=page]{color:var(--cream)}
 
 
 <section id="player" hidden aria-label="Workout">
-  <div class="pl-top"><button class="icon-btn" id="pl-close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="pl-count"></b><span></span></div>
+  <div class="pl-top"><button class="icon-btn" id="pl-close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="pl-count"></b></div>
   <div class="segs" id="pl-segs"></div>
   <div id="pl-run" style="display:contents">
-    <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div></div>
+    <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div><button class="skip" id="pl-skip" hidden></button></div>
     <div class="pl-info"><h2 id="pl-name"></h2><p id="pl-cue"></p></div>
-    <div class="big" id="pl-big"></div><div class="unit" id="pl-unit"></div>
-    <div class="ctrls">
-      <button class="icon-btn" id="pl-prev" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2v14H7zM20 5v14L10 12z"/></svg></button>
-      <button class="main" id="pl-play" aria-label="Pause"></button>
-      <button class="icon-btn" id="pl-next" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5h2v14h-2zM4 5v14l10-7z"/></svg></button>
+    <div class="pl-row">
+      <div><div class="big" id="pl-big"></div><div class="unit" id="pl-unit"></div></div>
+      <div class="ctrls">
+        <button class="icon-btn" id="pl-prev" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2v14H7zM20 5v14L10 12z"/></svg></button>
+        <button class="main" id="pl-play" aria-label="Pause"></button>
+        <button class="icon-btn" id="pl-next" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5h2v14h-2zM4 5v14l10-7z"/></svg></button>
+      </div>
     </div>
-    <button class="skip" id="pl-skip" hidden></button>
   </div>
-  <div class="rest" id="pl-rest" hidden><h2 id="pl-rest-h">Pause</h2><div class="rt" id="pl-rest-t"></div><p class="nx"><span id="pl-rest-n"></span><b id="pl-rest-x"></b></p><button class="sm" id="pl-rest-skip"></button></div>
+  <div class="rest" id="pl-rest" hidden><h2 id="pl-rest-h">Pause</h2><div class="rt" id="pl-rest-t"></div><div class="nx"><p><span id="pl-rest-n"></span><b id="pl-rest-x"></b></p><button class="sm" id="pl-rest-skip"></button></div></div>
   <div class="done" id="pl-done" hidden><h2 id="pl-done-h"></h2><p id="pl-done-p"></p><button class="play" id="pl-done-b"></button></div>
 </section>
 
@@ -210,24 +199,16 @@ nav button[aria-current=page]{color:var(--cream)}
 {
 const T={
  de:{routine:'Routine',dailySub:'Deine tägliche Routine',noEx:'Noch keine Übungen hinterlegt',dailyMeta:'0 Übungen · 0 Min',start:'Starten',
-  sWork:'Workouts',sMin:'Minuten',sStreak:'Tage Serie',myRoutines:'Meine Routinen',newRoutine:'+ Neue Routine',focus:'Fokusbereiche',soon:'Bald',
+  sWork:'Workouts',sMin:'Minuten',sStreak:'Tage Serie',myRoutines:'Meine Routinen',newRoutine:'Neue Routine',exCount:'0 Übungen',focus:'Fokusbereiche',soon:'Bald',
   tabHome:'Start',tabLib:'Übungen',tabProg:'Fortschritt',tabSet:'Einstellungen',libSoon:'Hier findest du bald alle Übungen.',progSoon:'Hier siehst du bald deinen Fortschritt.',
   langLabel:'Sprache',comingSoon:'Kommt bald',morning:'Guten Morgen',day:'Guten Tag',evening:'Guten Abend',
   days:['Mo','Di','Mi','Do','Fr','Sa','So'],areas:['Hüfte','Rücken','Schultern','Nacken','Beine','Ganzkörper'],ex:'Übungen',locale:'de-DE'},
  en:{routine:'Routine',dailySub:'Your daily routine',noEx:'No exercises added yet',dailyMeta:'0 exercises · 0 min',start:'Start',
-  sWork:'Workouts',sMin:'Minutes',sStreak:'Day streak',myRoutines:'My routines',newRoutine:'+ New routine',focus:'Focus areas',soon:'Soon',
+  sWork:'Workouts',sMin:'Minutes',sStreak:'Day streak',myRoutines:'My routines',newRoutine:'New routine',exCount:'0 exercises',focus:'Focus areas',soon:'Soon',
   tabHome:'Home',tabLib:'Exercises',tabProg:'Progress',tabSet:'Settings',libSoon:'All exercises will be here soon.',progSoon:'Your progress will show here soon.',
   langLabel:'Language',comingSoon:'Coming soon',morning:'Good morning',day:'Good afternoon',evening:'Good evening',
   days:['Mo','Tu','We','Th','Fr','Sa','Su'],areas:['Hips','Back','Shoulders','Neck','Legs','Full body'],ex:'exercises',locale:'en-GB'}
 };
-const AREA_IC=[
- '<circle cx="12" cy="5" r="2"/><path d="M8 11h8M9 11l-2 9M15 11l2 9"/>',
- '<path d="M12 3v18M8 6h8M7 10h10M8 14h8M9 18h6"/>',
- '<circle cx="12" cy="6" r="2.5"/><path d="M4 12c3-3 13-3 16 0M12 9v11"/>',
- '<circle cx="12" cy="7" r="3"/><path d="M12 10v4M7 20c1-4 9-4 10 0"/>',
- '<path d="M9 3v8l-2 10M15 3v8l2 10"/>',
- '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M5 9l7 2 7-2M12 14l-4 7M12 14l4 7"/>'
-];
 const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=store.get('mob-lang','de');
 const $=s=>document.querySelector(s);
@@ -238,11 +219,10 @@ function render(){
   document.querySelectorAll('[data-i]').forEach(e=>{if(t[e.dataset.i])e.textContent=t[e.dataset.i]});
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   const h=now.getHours();
-  $('#greet').textContent=h<11?t.morning:h<18?t.day:t.evening;
+  $('#greet').textContent=(h<11?t.morning:h<18?t.day:t.evening)+'.';
   $('#date').textContent=now.toLocaleDateString(t.locale,{weekday:'long',day:'numeric',month:'long'});
   const wd=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-wd);
   $('#week').innerHTML=t.days.map((d,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return `<div class="day${i===wd?' today':''}">${d}<i>${x.getDate()}</i></div>`}).join('');
-  $('#areas').innerHTML=t.areas.map((a,i)=>`<button class="area soon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${AREA_IC[i]}</svg><div><b>${a}</b><span>0 ${t.ex}</span></div></button>`).join('');
 }
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1600)}
 
@@ -250,7 +230,7 @@ document.addEventListener('click',e=>{
   const l=e.target.closest('[data-l]');if(l){lang=l.dataset.l;store.set('mob-lang',lang);render();return}
   const v=e.target.closest('nav [data-v]');if(v){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v.dataset.v);
     document.querySelectorAll('nav button').forEach(b=>b.removeAttribute('aria-current'));v.setAttribute('aria-current','page');scrollTo(0,0);return}
-  if(e.target.closest('.soon-btn, .row:not(.add)'))toast(T[lang].comingSoon);
+  if(e.target.closest('.soon-btn'))toast(T[lang].comingSoon);
 });
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}

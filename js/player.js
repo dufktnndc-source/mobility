@@ -12,6 +12,7 @@ const $ = id => document.getElementById(id);
 const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'de');
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 let fig, W, i, phase, left, running, startedAt, last, lock, beepCtx, lastBeep;
@@ -37,15 +38,15 @@ function renderSegs() {
 async function enter(k, ph) {
   i = k; phase = ph; const t = S[lang()], st = step(), e = ex();
   renderSegs();
-  $('pl-count').textContent = `${i + 1} ${t.of} ${W.steps.length}`;
+  $('pl-count').textContent = `${i + 1} / ${W.steps.length}`;
   $('pl-name').textContent = e.name[lang()];
   $('pl-cue').textContent = e.cue[lang()];
   $('pl-skip').hidden = phase === 'work';
   const resting = phase === 'rest';
   $('player').classList.toggle('resting', resting); $('pl-rest').hidden = !resting;
-  $('pl-rest-h').textContent = t.rest; $('pl-rest-n').textContent = t.next; $('pl-rest-x').textContent = e.name[lang()]; $('pl-rest-skip').textContent = t.skip;
-  $('pl-skip').textContent = t.skip;
-  $('pl-lbl').textContent = phase === 'ready' ? t.ready : phase === 'rest' ? `${t.rest} · ${t.next}` : '';
+  $('pl-rest-h').textContent = t.rest; $('pl-rest-n').textContent = t.next; $('pl-rest-x').textContent = e.name[lang()]; $('pl-rest-skip').innerHTML = t.skip + ARROW;
+  $('pl-skip').innerHTML = t.skip + ARROW;
+  $('pl-lbl').textContent = phase === 'ready' ? t.ready : '';
   left = phase === 'ready' ? 3 : phase === 'rest' ? (W.rest || 10) : (st.mode === 'time' ? st.secs : st.reps);
   await fig.setExercise(e);
   fig.playing = running && phase === 'work';
