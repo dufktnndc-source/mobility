@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobility Testanimation</title>
+<meta name="claude:search" content="Testanimation für eine Mobility-App: eine gezeichnete 3D-Figur mit Creme-Umriss und angedeuteten beigen Muskellinien macht auf navyblauem Grund einen dynamischen tiefen Ausfallschritt mit gestrecktem Arm in Endlosschleife."><style>html,body{margin:0;background:#0F1B33;height:100%}canvas{display:block;width:100%;height:100%}#t{position:fixed;left:0;right:0;top:0;padding:16px 20px;color:#F5EFE3;font:600 15px/1.3 system-ui,sans-serif}#t small{display:block;color:#9AA6BF;font-weight:500;font-size:13px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head><body>
+<div id="t">Dynamischer Ausfallschritt<small>Testanimation · Figur per Three.js</small></div>
+<script type="module">
+import * as THREE from 'three';
+const hx=h=>new THREE.Vector3(((h>>16)&255)/255,((h>>8)&255)/255,(h&255)/255);const NAVY=hx(0x0F1B33),CREAM=hx(0xF5EFE3),BEIGE=hx(0xD9C8A9);
+const W=innerWidth,H=innerHeight,PR=2;
+const r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setPixelRatio(PR);r.setSize(W,H);document.body.appendChild(r.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,W/H,1,200);
+const d=await (await fetch("figure.json")).json();
+// mesh
+const g=new THREE.BufferGeometry();
+g.setAttribute('position',new THREE.Float32BufferAttribute(d.pos,3));g.setIndex(d.idx);
+g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(d.si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(d.sw,4));
+g.computeVertexNormals();
+const bones=d.bones.map(b=>{const o=new THREE.Bone();o.name=b.name;return o});
+const tails={};
+d.bones.forEach((b,i)=>{const o=bones[i],h=new THREE.Vector3(...b.head);
+  if(b.parent<0)o.position.copy(h);else{o.position.copy(h).sub(new THREE.Vector3(...d.bones[b.parent].head));bones[b.parent].add(o)}
+  const t=new THREE.Object3D();t.position.set(...b.tail).sub(h);o.add(t);tails[b.name]=t});
+const mesh=new THREE.SkinnedMesh(g,new THREE.MeshLambertMaterial());
+mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));scene.add(mesh);
+const B=n=>bones.find(b=>b.name===n);
+// muscle hint ribbons
+const lp=[],ln=[],li=[],lw=[],lidx=[];let base=0;const LW=window.LW||0.045;
+for(const L of d.lines){const n=L.length;
+  for(let i=0;i<n;i++){const p=new THREE.Vector3(...L[i].p),nr=new THREE.Vector3(...L[i].n);
+    const a=new THREE.Vector3(...L[Math.max(0,i-1)].p),b=new THREE.Vector3(...L[Math.min(n-1,i+1)].p);
+    const t=b.sub(a).normalize(),sd=new THREE.Vector3().crossVectors(t,nr).normalize();
+    const w=LW*Math.pow(Math.sin(Math.PI*(i+0.5)/n),0.6);
+    for(const k of [-1,1]){const q=p.clone().addScaledVector(sd,w*k);lp.push(q.x,q.y,q.z);li.push(...L[i].si);lw.push(...L[i].sw)}
+    if(i<n-1){const v=base+i*2;lidx.push(v,v+1,v+2,v+1,v+3,v+2)}}
+  base+=n*2}
+const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setIndex(lidx);
+lg.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(li,4));lg.setAttribute('skinWeight',new THREE.Float32BufferAttribute(lw,4));
+const lines=new THREE.SkinnedMesh(lg,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+mesh.add(lines);lines.bind(mesh.skeleton,mesh.bindMatrix);
+// aim a bone so its head->tail points along world dir
+const _q=new THREE.Quaternion(),_a=new THREE.Vector3(),_b=new THREE.Vector3(),_pq=new THREE.Quaternion(),_wq=new THREE.Quaternion();
+function aim(n,dir){const b=B(n);mesh.updateMatrixWorld(true);
+  b.getWorldPosition(_a);tails[n].getWorldPosition(_b);const cur=_b.sub(_a).normalize();
+  _q.setFromUnitVectors(cur,new THREE.Vector3(...dir).normalize());
+  b.getWorldQuaternion(_wq);b.parent.getWorldQuaternion(_pq);
+  b.quaternion.copy(_pq.invert().multiply(_q).multiply(_wq));}
+function twist(n,deg){const b=B(n);mesh.updateMatrixWorld(true);b.getWorldPosition(_a);tails[n].getWorldPosition(_b);
+  const ax=_b.sub(_a).normalize();b.getWorldQuaternion(_wq);b.parent.getWorldQuaternion(_pq);
+  _q.setFromAxisAngle(ax,deg*Math.PI/180);b.quaternion.copy(_pq.invert().multiply(_q).multiply(_wq));}
+const deg=a=>a*Math.PI/180,dirA=(a,b)=>[Math.sin(deg(a))*Math.cos(deg(b)),Math.cos(deg(a)),Math.sin(deg(a))*Math.sin(deg(b))];
+// ---------- animation ----------
+const rest=new Map(bones.map(b=>[b,b.quaternion.clone()]));
+const ORDER=['spine05','spine04','spine03','spine02','spine01','neck01','head','upperleg01.R','upperleg02.R','lowerleg01.R','lowerleg02.R','foot.R','upperleg01.L','upperleg02.L','lowerleg01.L','lowerleg02.L','foot.L','upperarm01.L','upperarm02.L','lowerarm01.L','lowerarm02.L','upperarm01.R','upperarm02.R','lowerarm01.R','lowerarm02.R'];
+const K1={ // upright low lunge
+ 'spine05':[0,1,-0.05],'spine04':[0,1,-0.08],'spine03':[0.03,1,-0.08],'spine02':[0.05,1,-0.06],'spine01':[0.06,1,-0.02],'neck01':[0.03,1,0.08],'head':[0,1,0.12],
+ 'upperleg01.R':[0,-0.08,1],'upperleg02.R':[0,-0.08,1],'lowerleg01.R':[0,-1,-0.06],'lowerleg02.R':[0,-1,-0.06],'foot.R':[0,-0.25,1],
+ 'upperleg01.L':[0,-1,-0.25],'upperleg02.L':[0,-1,-0.25],'lowerleg01.L':[0,-0.03,-1],'lowerleg02.L':[0,-0.03,-1],'foot.L':[0,-0.7,-1],
+ 'upperarm01.L':[0.25,1,0.15],'upperarm02.L':[0.25,1,0.15],'lowerarm01.L':[0.15,1,0.2],'lowerarm02.L':[0.15,1,0.2],
+ 'upperarm01.R':[-0.12,-1,0.45],'upperarm02.R':[-0.12,-1,0.45],'lowerarm01.R':[0,-0.55,1],'lowerarm02.R':[0,-0.55,1]};
+const K2={...K1, // hips forward, reach up and back
+ 'spine05':[0,1,-0.18],'spine04':[0,1,-0.22],'spine03':[-0.05,1,-0.22],'spine02':[-0.1,1,-0.2],'spine01':[-0.12,1,-0.15],'neck01':[-0.05,1,0],'head':[-0.03,1,0.05],
+ 'upperleg01.R':[0,-0.32,1],'upperleg02.R':[0,-0.32,1],'lowerleg01.R':[0,-1,-0.5],'lowerleg02.R':[0,-1,-0.5],'foot.R':[0,-0.25,1],
+ 'upperleg01.L':[0,-1,-0.75],'upperleg02.L':[0,-1,-0.75],'lowerleg01.L':[0,-0.03,-1],'lowerleg02.L':[0,-0.12,-1],'foot.L':[0,-0.55,-1],
+ 'upperarm01.L':[-0.35,1,-0.25],'upperarm02.L':[-0.35,1,-0.25],'lowerarm01.L':[-0.45,1,-0.3],'lowerarm02.L':[-0.45,1,-0.3]};
+const KEYS=window.KEYS||[K1,K2];const PERIOD=window.PERIOD||4.5;
+const v1=new THREE.Vector3(),v2=new THREE.Vector3(),qa=new THREE.Quaternion();
+function slerpDir(a,b,t){v1.set(...a).normalize();v2.set(...b).normalize();const qq=new THREE.Quaternion().setFromUnitVectors(v1,v2);qa.identity().slerp(qq,t);return v1.clone().applyQuaternion(qa).toArray();}
+const ank=new THREE.Vector3(),kne=new THREE.Vector3();let Z0=null;
+function pose(time){
+  const ph=(time%PERIOD)/PERIOD,t=0.5-0.5*Math.cos(ph*2*Math.PI); // ease in-out, back and forth
+  for(const [b,q] of rest)b.quaternion.copy(q);mesh.position.set(0,0,0);
+  for(const n of ORDER)aim(n,slerpDir(KEYS[0][n],KEYS[1][n],t));
+  mesh.updateMatrixWorld(true);
+  B('foot.R').getWorldPosition(ank);B('lowerleg01.L').getWorldPosition(kne);tails['lowerleg01.L'];
+  if(Z0===null)Z0=ank.z;
+  mesh.position.y=-Math.min(ank.y-0.75,kne.y-0.5);mesh.position.z=Z0-ank.z;mesh.updateMatrixWorld(true);
+}
+pose(0);
+const box2=new THREE.Box3().setFromObject(mesh,true),c=box2.getCenter(new THREE.Vector3()),sz=box2.getSize(new THREE.Vector3());
+c.y=sz.y*0.5;
+const yaw=deg(window.YAW??70);const dist=Math.max(sz.y*1.15,sz.z*1.1)*2.1;
+cam.position.set(c.x+Math.sin(yaw)*dist,c.y+1,c.z+Math.cos(yaw)*dist);cam.lookAt(c);
+// lights for shading pass
+const L=new THREE.DirectionalLight(0xffffff,2.4);L.position.set(6,14,9);scene.add(L);scene.add(new THREE.AmbientLight(0xffffff,0.35));
+// render targets
+const w=W*PR,h=H*PR;
+const mk=()=>{const t=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType});return t};
+const rtN=mk();rtN.depthTexture=new THREE.DepthTexture(w,h);const rtL=mk();
+const rtM=mk();const nMat=new THREE.MeshNormalMaterial(),lMat=new THREE.MeshLambertMaterial({color:0xffffff});
+r.setClearColor(0x000000,0);
+const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
+ uniforms:{tM:{value:rtM.texture},tN:{value:rtN.texture},tD:{value:rtN.depthTexture},tL:{value:rtL.texture},px:{value:new THREE.Vector2(1/w,1/h)},
+  navy:{value:NAVY},cream:{value:CREAM},beige:{value:BEIGE},near:{value:cam.near},far:{value:cam.far},
+  K:{value:window.K||[1.6,1.5,0.0,0.5]}},
+ vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tM,tN,tD,tL;uniform vec2 px;uniform vec3 navy,cream,beige;uniform float near,far;uniform float K[4];varying vec2 v;
+ float ld(vec2 p){float z=texture2D(tD,p).x;float n=near,f=far;return (2.*n*f)/(f+n-(z*2.-1.)*(f-n));}
+ vec3 nn(vec2 p){return texture2D(tN,p).xyz*2.-1.;}
+ float a(vec2 p){return texture2D(tN,p).a;}
+ void main(){
+  float t=K[0];vec2 o=px*t;
+  // silhouette & occlusion contours from depth/coverage
+  float d0=ld(v);float dm=0.,cm=0.;
+  for(int i=0;i<8;i++){float an=float(i)*0.785398;vec2 q=v+vec2(cos(an),sin(an))*o;dm=max(dm,abs(ld(q)-d0)/d0);cm=max(cm,abs(a(q)-a(v)));}
+  float sil=max(cm,smoothstep(0.035,0.06,dm));
+  float mk=texture2D(tM,v).r;vec3 col=navy;col=mix(col,beige,mk);col=mix(col,cream,sil);
+  gl_FragColor=vec4(col,1.);}`}));
+const oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const s2=new THREE.Scene();s2.add(q);const blk=new THREE.MeshBasicMaterial({color:0x000000});
+function frame(time){pose(time);r.setClearColor(0x000000,0);
+lines.visible=false;scene.overrideMaterial=nMat;r.setRenderTarget(rtN);r.clear();r.render(scene,cam);
+scene.overrideMaterial=null;const keep=mesh.material;mesh.material=blk;lines.visible=true;
+r.setRenderTarget(rtM);r.setClearColor(0x000000,1);r.clear();r.render(scene,cam);mesh.material=keep;r.setRenderTarget(null);
+r.setClearColor(0x0F1B33,1);r.render(s2,oc);}
+if(window.T!==undefined){frame(window.T);window.done=true}else{let t0=performance.now();const loop=()=>{frame((performance.now()-t0)/1000);requestAnimationFrame(loop)};loop();window.done=true}
+</script></body></html>
