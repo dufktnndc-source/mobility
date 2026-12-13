@@ -146,6 +146,7 @@ export class FigureView {
     }
     this.mesh.updateMatrixWorld(true);
     for (const side of ex.grip || []) this.fist(side);
+    for (const [side, h] of Object.entries(ex.hands || {})) h === 'fist' ? this.fist(side) : this.flat(side, h.f, h.n);
     // ground contact: lowest of feet / knees touches the floor, anchor foot stays put
     const p = new THREE.Vector3(); let low = Infinity;
     for (const [n, off] of ex.contacts || [['foot.R', 0.75], ['foot.L', 0.75]]) { this.byName[n].getWorldPosition(p); low = Math.min(low, p.y - off); }
@@ -155,14 +156,31 @@ export class FigureView {
     this.updateProps(ph);
   }
 
+  handFrame(side) { // direction wrist -> middle knuckle, and palm normal (geometry of the MakeHuman hand)
+    const W = n => this.byName[n + '.' + side].getWorldPosition(new THREE.Vector3());
+    const h = W('finger3-1').sub(W('wrist')).normalize(), lat = W('finger5-1').sub(W('finger2-1')).normalize();
+    const p = new THREE.Vector3().crossVectors(h, lat).normalize().multiplyScalar(side === 'L' ? -1 : 1);
+    return { h, p: p.sub(h.clone().multiplyScalar(p.dot(h))).normalize() };
+  }
+
+  // lay a hand flat: fingers along f, palm facing n (e.g. n = [0,-1,0] for a hand on the floor)
+  flat(side, f, n) {
+    const { h, p } = this.handFrame(side);
+    const N = new THREE.Vector3(...n).normalize(), F = new THREE.Vector3(...f); F.sub(N.clone().multiplyScalar(F.dot(N))).normalize();
+    const m1 = new THREE.Matrix4().makeBasis(h, p, new THREE.Vector3().crossVectors(h, p));
+    const m2 = new THREE.Matrix4().makeBasis(F, N, new THREE.Vector3().crossVectors(F, N));
+    const q = new THREE.Quaternion().setFromRotationMatrix(m2.multiply(m1.transpose()));
+    const b = this.byName['wrist.' + side], wq = new THREE.Quaternion(), pq = new THREE.Quaternion();
+    b.getWorldQuaternion(wq); b.parent.getWorldQuaternion(pq);
+    b.quaternion.copy(pq.invert().multiply(q.multiply(wq))); b.updateMatrixWorld(true);
+  }
+
   // curl the fingers of one hand into a fist (around the knuckle line, towards the palm)
   fist(side) {
     const W = n => this.byName[n + '.' + side].getWorldPosition(new THREE.Vector3());
     const lat = W('finger5-1').sub(W('finger2-1')).normalize();
     const hand = W('finger3-1').sub(W('wrist')).normalize();
-    const thumb = this.tails['finger1-3.' + side].getWorldPosition(new THREE.Vector3()).sub(W('finger3-1'));
-    const palm = new THREE.Vector3().crossVectors(hand, lat).normalize();
-    const sign = palm.dot(thumb) >= 0 ? 1 : -1; // palm side = thumb side
+    const palm = this.handFrame(side).p, sign = 1;
     const q = new THREE.Quaternion(), wq = new THREE.Quaternion(), pq = new THREE.Quaternion();
     const curl = (n, ang, axis) => {
       const b = this.byName[n]; if (!b) return;
