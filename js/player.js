@@ -41,6 +41,9 @@ async function enter(k, ph) {
   $('pl-name').textContent = e.name[lang()];
   $('pl-cue').textContent = e.cue[lang()];
   $('pl-skip').hidden = phase === 'work';
+  const resting = phase === 'rest';
+  $('player').classList.toggle('resting', resting); $('pl-rest').hidden = !resting;
+  $('pl-rest-h').textContent = t.rest; $('pl-rest-n').textContent = t.next; $('pl-rest-x').textContent = e.name[lang()]; $('pl-rest-skip').textContent = t.skip;
   $('pl-skip').textContent = t.skip;
   $('pl-lbl').textContent = phase === 'ready' ? t.ready : phase === 'rest' ? `${t.rest} · ${t.next}` : '';
   left = phase === 'ready' ? 3 : phase === 'rest' ? (W.rest || 10) : (st.mode === 'time' ? st.secs : st.reps);
@@ -55,6 +58,7 @@ function update() {
   if (phase !== 'work') { big = Math.ceil(left); unit = t.sec; p = 1 - left / (phase === 'ready' ? 3 : (W.rest || 10)); }
   else if (st.mode === 'time') { big = fmt(left); unit = t.sec; p = 1 - left / st.secs; }
   else { const done = Math.min(st.reps, Math.floor(fig.rep)); big = `${done}<small> / ${st.reps}</small>`; unit = t.reps; p = fig.rep / st.reps; }
+  if (phase === 'rest') $('pl-rest-t').textContent = fmt(left);
   $('pl-big').innerHTML = big; $('pl-unit').textContent = unit;
   const seg = $('pl-segs').children[i]; if (seg && phase === 'work') seg.style.setProperty('--p', `${Math.min(100, p * 100)}%`);
   $('pl-play').innerHTML = running ? ICON_PAUSE : ICON_PLAY;
@@ -89,6 +93,7 @@ function setRunning(v) { running = v; if (fig) fig.playing = v && phase === 'wor
 function finish() {
   running = false; fig.playing = false;
   const t = S[lang()], min = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
+  $('player').classList.remove('resting'); $('pl-rest').hidden = true;
   $('pl-run').hidden = true; $('pl-run').style.display = 'none'; $('pl-done').hidden = false;
   $('pl-done-h').textContent = t.done; $('pl-done-p').textContent = t.doneP(min); $('pl-done-b').textContent = t.close;
   [...$('pl-segs').children].forEach(s => s.style.setProperty('--p', '100%'));
@@ -113,9 +118,10 @@ export async function startWorkout(workout) {
 }
 
 $('pl-play').onclick = () => { try { beepCtx ||= new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume(); } catch (e) {} setRunning(!running); };
-$('pl-next').onclick = () => { if (phase !== 'work') return enter(i, 'work'); if (i < W.steps.length - 1) enter(i + 1, 'work'); else finish(); };
+$('pl-next').onclick = () => advance();
 $('pl-prev').onclick = () => enter(phase === 'work' && fig.t < 2 && i > 0 ? i - 1 : i, 'work');
 $('pl-skip').onclick = () => enter(i, 'work');
+$('pl-rest-skip').onclick = () => enter(i, 'work');
 $('pl-close').onclick = close;
 $('pl-done-b').onclick = close;
 

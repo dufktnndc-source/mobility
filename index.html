@@ -112,6 +112,13 @@ nav button[aria-current=page]{color:var(--cream)}
 .ctrls .main svg{width:28px;height:28px}
 .ctrls .icon-btn{width:52px;height:52px;background:var(--card)}
 .skip{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;color:var(--beige);font-weight:700}
+.rest{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.rest h2{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--cream)}
+.rest .rt{font-size:96px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:18px;color:var(--beige);font-variant-numeric:tabular-nums}
+.rest .nx{margin-top:28px;font-size:14px;color:var(--muted)}
+.rest .nx b{display:block;color:var(--cream);font-size:17px;margin-top:4px}
+.rest .sm{margin-top:26px;height:40px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);color:var(--beige);font-size:14px;font-weight:700}
+#player.resting .stage,#player.resting .pl-info,#player.resting .big,#player.resting .unit,#player.resting .ctrls,#player.resting .skip{display:none}
 .done{flex:1;display:grid;place-content:center;text-align:center;gap:10px}
 .done h2{font-size:40px;font-weight:800;letter-spacing:-.03em}
 .done p{color:var(--muted)}
@@ -192,6 +199,7 @@ nav button[aria-current=page]{color:var(--cream)}
     </div>
     <button class="skip" id="pl-skip" hidden></button>
   </div>
+  <div class="rest" id="pl-rest" hidden><h2 id="pl-rest-h">Pause</h2><div class="rt" id="pl-rest-t"></div><p class="nx"><span id="pl-rest-n"></span><b id="pl-rest-x"></b></p><button class="sm" id="pl-rest-skip"></button></div>
   <div class="done" id="pl-done" hidden><h2 id="pl-done-h"></h2><p id="pl-done-p"></p><button class="play" id="pl-done-b"></button></div>
 </section>
 
