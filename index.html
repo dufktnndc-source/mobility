@@ -99,8 +99,6 @@ nav button[aria-current=page]{color:var(--cream)}
 .segs i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
 .segs i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--cream)}
 .stage{flex:1;min-height:260px;position:relative;margin:4px -20px 0}
-.stage .mm{position:absolute;right:20px;top:10px;width:46px;z-index:1;opacity:.95}
-.stage .mm svg{display:block;width:100%;height:auto}
 .stage .lbl{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;font-weight:700;color:var(--beige);letter-spacing:.02em}
 .pl-info{text-align:center}
 .pl-info h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
@@ -192,7 +190,7 @@ nav button[aria-current=page]{color:var(--cream)}
   <div class="pl-top"><button class="icon-btn" id="pl-close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="pl-count"></b><span></span></div>
   <div class="segs" id="pl-segs"></div>
   <div id="pl-run" style="display:contents">
-    <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div><div class="mm" id="pl-mm"></div></div>
+    <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div></div>
     <div class="pl-info"><h2 id="pl-name"></h2><p id="pl-cue"></p></div>
     <div class="big" id="pl-big"></div><div class="unit" id="pl-unit"></div>
     <div class="ctrls">
