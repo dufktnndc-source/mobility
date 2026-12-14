@@ -25,9 +25,12 @@ function unlockAudio() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   try { beepCtx ||= new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume(); } catch (e) {}
 }
-function sound(kind, n) { try { unlockAudio(); music?.duck(); chime(beepCtx, kind, n); } catch (e) {} }
-let music, musicOn = localStorage.getItem('music') !== 'off';
+function sound(kind, n) { if (soundMode() === 'off') return; try { unlockAudio(); music?.duck(); chime(beepCtx, kind, n); } catch (e) {} }
+let music;
+const soundMode = () => { try { const m = localStorage.getItem('mob-sound'); if (m) return m; return localStorage.getItem('music') === 'off' ? 'fx' : 'all'; } catch (e) { return 'all'; } };
+const setSoundMode = m => { try { localStorage.setItem('mob-sound', m); } catch (e) {} window.rerender?.(); };
 function syncMusic() {
+  const musicOn = soundMode() === 'all';
   $('pl-music').setAttribute('aria-pressed', String(musicOn));
   try { if (musicOn && running && !$('player').hidden) { unlockAudio(); (music ||= new Music(beepCtx)).start(); } else music?.stop(); } catch (e) {}
 }
@@ -130,7 +133,7 @@ $('pl-prev').onclick = () => enter(phase === 'work' && fig.t < 2 && i > 0 ? i - 
 $('pl-skip').onclick = () => enter(i, 'work');
 $('pl-rest-skip').onclick = () => enter(i, 'work');
 $('pl-close').onclick = close;
-$('pl-music').onclick = () => { musicOn = !musicOn; localStorage.setItem('music', musicOn ? 'on' : 'off'); syncMusic(); };
+$('pl-music').onclick = () => { setSoundMode(soundMode() === 'all' ? 'fx' : 'all'); syncMusic(); };
 $('pl-done-b').onclick = close;
 
 // Hidden demo for testing the player while routines are still empty: open the app with #demo
