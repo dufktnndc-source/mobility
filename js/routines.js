@@ -9,7 +9,7 @@ export const ROUTINES = {
       { id: 'hip-flexor', side: 'R', mode: 'time', secs: 45 },
       { id: 'hip-flexor', side: 'L', mode: 'time', secs: 45 },
       { id: 'hip-flexor', side: 'R', mode: 'time', secs: 45 },
-      { id: 'hip-switch', mode: 'reps', reps: 10 },
+      { id: 'hip-switch', mode: 'time', secs: 60 },
       { id: 'hamstring-band', side: 'L', mode: 'time', secs: 60 },
       { id: 'hamstring-band', side: 'R', mode: 'time', secs: 60 },
       { id: 'squat-hold', mode: 'time', secs: 30 },
