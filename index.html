@@ -85,6 +85,10 @@ nav button[aria-current=page]{color:var(--cream)}
 #player{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 8px) 20px calc(var(--safe-b) + 16px)}
 #player[hidden]{display:none}
 .pl-top{display:flex;justify-content:space-between;align-items:center;height:36px}
+.pl-r{display:flex;align-items:center;gap:12px}
+.mus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--beige);border:1px solid var(--line)}
+.mus svg{width:14px;height:14px}.mus .off{display:none}
+.mus[aria-pressed=false]{color:var(--muted);opacity:.7}.mus[aria-pressed=false] .off{display:inline}
 .pl-top b{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 .pl-top .icon-btn{width:36px;height:36px;margin-left:-8px}.pl-top .icon-btn svg{width:20px;height:20px}
 .icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--cream)}
@@ -177,7 +181,7 @@ nav button[aria-current=page]{color:var(--cream)}
 
 
 <section id="player" hidden aria-label="Workout">
-  <div class="pl-top"><button class="icon-btn" id="pl-close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="pl-count"></b></div>
+  <div class="pl-top"><button class="icon-btn" id="pl-close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="pl-r"><button class="mus" id="pl-music" aria-label="Musik" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V6l10-2v11"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path class="off" d="M4 4l16 16"/></svg></button><b id="pl-count"></b></div></div>
   <div class="segs" id="pl-segs"></div>
   <div id="pl-run" style="display:contents">
     <div class="stage" id="pl-stage"><div class="lbl" id="pl-lbl"></div><button class="skip" id="pl-skip" hidden></button></div>

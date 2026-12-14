@@ -3,6 +3,7 @@ import { FigureView } from './figure.js';
 import { EXERCISES, forSide } from './exercises.js';
 import { ROUTINES, minutes } from './routines.js';
 import { chime } from './sound.js';
+import { Music } from './music.js';
 
 const S = {
   de: { of: 'von', ready: 'Bereit', first: 'Erste Übung', pos: 'Startposition', rest: 'Pause', next: 'Als Nächstes', sec: 'Sekunden', reps: 'Wiederholungen', skip: 'Überspringen',
@@ -24,7 +25,12 @@ function unlockAudio() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   try { beepCtx ||= new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume(); } catch (e) {}
 }
-function sound(kind, n) { try { unlockAudio(); chime(beepCtx, kind, n); } catch (e) {} }
+function sound(kind, n) { try { unlockAudio(); music?.duck(); chime(beepCtx, kind, n); } catch (e) {} }
+let music, musicOn = localStorage.getItem('music') !== 'off';
+function syncMusic() {
+  $('pl-music').setAttribute('aria-pressed', String(musicOn));
+  try { if (musicOn && running && !$('player').hidden) { unlockAudio(); (music ||= new Music(beepCtx)).start(); } else music?.stop(); } catch (e) {}
+}
 
 function step() { return W.steps[i]; }
 function ex() { const st = step(); return forSide(EXERCISES[st.id], st.side); }
@@ -88,10 +94,10 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-function setRunning(v) { running = v; if (fig) fig.playing = v && phase === 'work'; update(); }
+function setRunning(v) { running = v; if (fig) fig.playing = v && phase === 'work'; update(); syncMusic(); }
 
 function finish() {
-  running = false; fig.playing = false;
+  running = false; fig.playing = false; syncMusic();
   const t = S[lang()], min = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
   $('player').classList.remove('resting'); $('pl-rest').hidden = true;
   $('pl-run').hidden = true; $('pl-run').style.display = 'none'; $('pl-done').hidden = false;
@@ -100,7 +106,7 @@ function finish() {
 }
 
 function close() {
-  running = false; if (fig) fig.playing = false;
+  running = false; syncMusic(); if (fig) fig.playing = false;
   $('player').hidden = true; document.body.style.overflow = '';
   lock?.release?.().catch(() => {}); lock = null;
   if (location.hash) history.replaceState(null, '', location.pathname);
@@ -112,7 +118,7 @@ export async function startWorkout(workout) {
   $('player').hidden = false; document.body.style.overflow = 'hidden';
   $('pl-run').style.display = 'contents'; $('pl-run').hidden = false; $('pl-done').hidden = true;
   fig ||= new FigureView($('pl-stage'));
-  running = true;
+  running = true; syncMusic();
   try { lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
   await enter(0, 'ready');
   requestAnimationFrame(tick);
@@ -124,6 +130,7 @@ $('pl-prev').onclick = () => enter(phase === 'work' && fig.t < 2 && i > 0 ? i - 
 $('pl-skip').onclick = () => enter(i, 'work');
 $('pl-rest-skip').onclick = () => enter(i, 'work');
 $('pl-close').onclick = close;
+$('pl-music').onclick = () => { musicOn = !musicOn; localStorage.setItem('music', musicOn ? 'on' : 'off'); syncMusic(); };
 $('pl-done-b').onclick = close;
 
 // Hidden demo for testing the player while routines are still empty: open the app with #demo
