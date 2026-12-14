@@ -3,7 +3,7 @@ import { EXERCISES } from './exercises.js';
 
 export const ROUTINES = {
   daily: {
-    name: 'Daily', count: 6, rest: 10,
+    name: 'Daily', count: 6, rest: 15,
     steps: [
       { id: 'hip-flexor', side: 'L', mode: 'time', secs: 45 },
       { id: 'hip-flexor', side: 'R', mode: 'time', secs: 45 },

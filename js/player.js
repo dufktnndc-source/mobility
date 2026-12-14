@@ -4,7 +4,7 @@ import { EXERCISES, forSide } from './exercises.js';
 import { ROUTINES, minutes } from './routines.js';
 
 const S = {
-  de: { of: 'von', ready: 'Bereit machen', rest: 'Pause', next: 'Als Nächstes', sec: 'Sekunden', reps: 'Wiederholungen', skip: 'Überspringen',
+  de: { of: 'von', ready: 'Bereit', first: 'Erste Übung', pos: 'Startposition', rest: 'Pause', next: 'Als Nächstes', sec: 'Sekunden', reps: 'Wiederholungen', skip: 'Überspringen',
     left: 'links', right: 'rechts', done: 'Geschafft!', doneP: m => `${m} Min · gut gemacht.`, close: 'Fertig', pause: 'Pause', play: 'Weiter' },
   en: { of: 'of', ready: 'Get ready', rest: 'Rest', next: 'Up next', sec: 'seconds', reps: 'reps', skip: 'Skip',
     left: 'left', right: 'right', done: 'Done!', doneP: m => `${m} min · well done.`, close: 'Finish', pause: 'Pause', play: 'Resume' }
@@ -14,6 +14,7 @@ const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'de');
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const READY = 10, REST = 15;
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 let fig, W, i, phase, left, running, startedAt, last, lock, beepCtx, lastBeep;
@@ -44,12 +45,12 @@ async function enter(k, ph) {
   $('pl-name').textContent = title(st);
   $('pl-cue').textContent = e.cue[lang()];
   $('pl-skip').hidden = phase === 'work';
-  const resting = phase === 'rest';
+  const resting = phase !== 'work', ready = phase === 'ready';
   $('player').classList.toggle('resting', resting); $('pl-rest').hidden = !resting;
-  $('pl-rest-h').textContent = t.rest; $('pl-rest-n').textContent = t.next; $('pl-rest-x').textContent = title(st); $('pl-rest-skip').innerHTML = t.skip + ARROW;
+  $('pl-rest-h').textContent = ready ? t.ready : t.rest; $('pl-rest-n').textContent = ready ? t.first : t.next; $('pl-rest-x').textContent = title(st); $('pl-rest-skip').innerHTML = t.skip + ARROW;
   $('pl-skip').innerHTML = t.skip + ARROW;
-  $('pl-lbl').textContent = phase === 'ready' ? t.ready : '';
-  left = phase === 'ready' ? 3 : phase === 'rest' ? (W.rest || 10) : (st.mode === 'time' ? st.secs : st.reps);
+  $('pl-lbl').textContent = resting ? t.pos : '';
+  left = ready ? READY : resting ? (W.rest || REST) : (st.mode === 'time' ? st.secs : st.reps);
   await fig.setExercise(e);
   fig.playing = running && phase === 'work';
   update();
@@ -58,10 +59,10 @@ async function enter(k, ph) {
 function update() {
   const t = S[lang()], st = step();
   let big, unit, p;
-  if (phase !== 'work') { big = Math.ceil(left); unit = t.sec; p = 1 - left / (phase === 'ready' ? 3 : (W.rest || 10)); }
+  if (phase !== 'work') { big = Math.ceil(left); unit = t.sec; p = 1 - left / (phase === 'ready' ? READY : (W.rest || REST)); }
   else if (st.mode === 'time') { big = fmt(left); unit = t.sec; p = 1 - left / st.secs; }
   else { const done = Math.min(st.reps, Math.floor(fig.rep)); big = `${done}<small> / ${st.reps}</small>`; unit = t.reps; p = fig.rep / st.reps; }
-  if (phase === 'rest') $('pl-rest-t').textContent = fmt(left);
+  if (phase !== 'work') $('pl-rest-t').textContent = fmt(left);
   $('pl-big').innerHTML = big; $('pl-unit').textContent = unit;
   const seg = $('pl-segs').children[i]; if (seg && phase === 'work') seg.style.setProperty('--p', `${Math.min(100, p * 100)}%`);
   $('pl-play').innerHTML = running ? ICON_PAUSE : ICON_PLAY;
