@@ -14,11 +14,11 @@ export const ROUTINES = {
       { id: 'hamstring-band', side: 'R', mode: 'time', secs: 60 },
       { id: 'squat-hold', mode: 'time', secs: 30 },
       { id: 'squat-hold', mode: 'time', secs: 30 },
-      { id: 'roll-quad', side: 'L', mode: 'time', secs: 40 },
-      { id: 'roll-quad', side: 'R', mode: 'time', secs: 40 },
-      { id: 'roll-calf', side: 'L', mode: 'time', secs: 40 },
-      { id: 'roll-calf', side: 'R', mode: 'time', secs: 40 },
-      { id: 'kneeling-sit', mode: 'time', secs: 120 }
+      { id: 'kneeling-sit', mode: 'time', secs: 90 },
+      { id: 'roll-quad', side: 'L', mode: 'time', secs: 30 },
+      { id: 'roll-quad', side: 'R', mode: 'time', secs: 30 },
+      { id: 'roll-calf', side: 'L', mode: 'time', secs: 30 },
+      { id: 'roll-calf', side: 'R', mode: 'time', secs: 30 }
     ]
   }
 };
