@@ -1,6 +1,6 @@
 {
-  "name": "Mobility",
-  "short_name": "Mobility",
+  "name": "Lentio",
+  "short_name": "Lentio",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

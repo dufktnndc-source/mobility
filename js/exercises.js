@@ -21,6 +21,7 @@ export function forSide(ex, side) {
     props: ex.props?.map(p => ({ ...p, from: p.from?.map(swapName), to: p.to && swapName(p.to), hands: p.hands?.map(swapName), bone: p.bone && swapName(p.bone), heels: p.heels?.map(swapName) })),
     yaw: ex.mirrorYaw ? -(ex.yaw ?? 70) : ex.yaw,
     grip: ex.grip?.map(g => g === 'L' ? 'R' : 'L'),
+    target: ex.target?.map(t => ({ b: t.b.map(swapName), f: t.f && [-t.f[0], t.f[1], t.f[2]] })),
     hands: ex.hands && Object.fromEntries(Object.entries(ex.hands).map(([k, h]) => [k === 'L' ? 'R' : 'L', h === 'fist' ? h : { f: [-h.f[0], h.f[1], h.f[2]], n: [-h.n[0], h.n[1], h.n[2]] }]))
   };
 }
@@ -129,18 +130,21 @@ const KS_B = { ...KS_A, ...spine([[0, 1, -0.04], [0, 1, -0.05], [0, 1, -0.05], [
 
 export const EXERCISES = {
   'hip-flexor': {
+    target: [{"b": ["pelvis.L", "upperleg01.L", "upperleg02.L"], "f": [0, 0, 1]}],
     name: { de: 'Hüftbeuger-Dehnung im Kniestand', en: 'Half-kneeling hip flexor stretch' },
     cue: { de: 'Po anspannen, Becken einrollen, minimal nach vorn schieben, hinteren Arm hoch.', en: 'Squeeze your glutes, tuck the pelvis, shift slightly forward, back arm up.' },
     keys: [HF_A, HF_A], period: 5, yaw: 70, side: 'L', mirrorYaw: true, hands: { R: { f: [0, -0.2, 1], n: [0, -1, 0.15] } },
     contacts: [['foot.R', 0.75], ['lowerleg01.L', 0.5]], anchor: 'foot.R'
   },
   'hip-switch': {
+    target: [{"b": ["pelvis.L", "pelvis.R"]}, {"b": ["upperleg01.L", "upperleg01.R"], "f": [0, 0, -1]}],
     name: { de: '90/90 Hip Switches', en: '90/90 hip switches' },
     cue: { de: 'Knie von Seite zu Seite kippen, Oberkörper bleibt aufrecht.', en: 'Tip both knees side to side, keep your chest tall.' },
     keys: switchKeys(), period: 6, perCycle: 2, yaw: 25, camUp: 5, hands: { L: { f: [0.3, 0, -1], n: [0, -1, 0] }, R: { f: [-0.3, 0, -1], n: [0, -1, 0] } },
     contacts: [['upperleg01.R', 0.8], ['upperleg01.L', 0.8]], anchor: 'root'
   },
   'hamstring-band': {
+    target: [{"b": ["upperleg01.R", "upperleg02.R"], "f": [0, 0, -1]}],
     name: { de: 'Beinbeuger-Dehnung mit Band', en: 'Hamstring stretch with band' },
     cue: { de: 'Bein gestreckt hochziehen, gegen das Band drücken, dann tiefer gehen.', en: 'Pull the straight leg up, press into the band, then go deeper.' },
     keys: [HB_B, HB_B], period: 8, grip: ['L', 'R'], yaw: 80, side: 'R', mirrorYaw: true,
@@ -148,6 +152,7 @@ export const EXERCISES = {
     props: [{ type: 'band', from: ['metacarpal3.L', 'metacarpal3.R'], to: 'foot.R' }]
   },
   'squat-hold': {
+    target: [{"b": ["upperleg01.L", "upperleg02.L"], "f": [-1, 0, 0]}, {"b": ["upperleg01.R", "upperleg02.R"], "f": [1, 0, 0]}],
     name: { de: 'Hocke halten', en: 'Deep squat hold' },
     cue: { de: 'Fersen erhöht, tief runter, Ellbogen drücken die Knie sanft nach außen.', en: 'Heels raised, sink deep, elbows gently press the knees out.' },
     keys: [SQ_B, SQ_B], period: 5, yaw: 40, grip: ['L', 'R'],
@@ -155,6 +160,7 @@ export const EXERCISES = {
     props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.R'], offset: [0, -1.15, 0.15] }]
   },
   'roll-quad': {
+    target: [{"b": ["upperleg01.R", "upperleg02.R"], "f": [0, 0, 1]}],
     name: { de: 'Faszienrolle Oberschenkel vorne', en: 'Foam roll front thigh' },
     cue: { de: 'Langsam rollen, an festen Stellen kurz bleiben und atmen.', en: 'Roll slowly, pause on tight spots and breathe.' },
     keys: [RQ, RQ_B], period: 4, yaw: 75, side: 'R', mirrorYaw: true, hands: { L: { f: [-0.15, 0, 1], n: [0, -1, 0] }, R: { f: [0.15, 0, 1], n: [0, -1, 0] } },
@@ -162,6 +168,7 @@ export const EXERCISES = {
     props: [{ type: 'roller', bone: 'upperleg02.R', fixAt: 0.25, f: 0.3, gap: 1.75 }]
   },
   'roll-calf': {
+    target: [{"b": ["lowerleg01.R", "lowerleg02.R"], "f": [0, 0, -1]}],
     name: { de: 'Faszienrolle Wade', en: 'Foam roll calf' },
     cue: { de: 'Langsam rollen, an festen Stellen kurz bleiben und atmen.', en: 'Roll slowly, pause on tight spots and breathe.' },
     keys: [RC, RC_B], period: 4, yaw: 75, side: 'R', mirrorYaw: true, hands: { L: { f: [0.2, 0, 1], n: [0, -1, 0] }, R: { f: [-0.2, 0, 1], n: [0, -1, 0] } },
@@ -169,6 +176,7 @@ export const EXERCISES = {
     props: [{ type: 'roller', bone: 'lowerleg01.R', fixAt: 0.25, f: 0.6, gap: 1.25 }]
   },
   'kneeling-sit': {
+    target: [{"b": ["upperleg02.L", "lowerleg01.L", "lowerleg02.L"], "f": [0, 0, 1]}, {"b": ["upperleg02.R", "lowerleg01.R", "lowerleg02.R"], "f": [0, 0, 1]}],
     name: { de: 'Kniesitz', en: 'Kneeling sit' },
     cue: { de: 'Po auf die Fersen, Fußrücken flach, Oberkörper aufrecht. Zu intensiv? Kissen zwischen Po und Fersen.', en: 'Sit back on your heels, tops of the feet flat, chest tall. Too intense? Put a cushion between seat and heels.' },
     keys: [KS_A, KS_A], period: 5, yaw: 70, hands: { L: { f: [0, -0.35, 1], n: [0, -1, -0.3] }, R: { f: [0, -0.35, 1], n: [0, -1, -0.3] } },

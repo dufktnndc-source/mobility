@@ -43,6 +43,7 @@ export class FigureView {
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(d.si, 4));
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(d.sw, 4));
     g.computeVertexNormals();
+    g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(d.pos.length), 3));
     const bones = d.bones.map(b => { const o = new THREE.Bone(); o.name = b.name; return o; });
     this.tails = {};
     d.bones.forEach((b, i) => {
@@ -51,14 +52,14 @@ export class FigureView {
       else { o.position.copy(h).sub(new THREE.Vector3(...d.bones[b.parent].head)); bones[b.parent].add(o); }
       const t = new THREE.Object3D(); t.position.set(...b.tail).sub(h); o.add(t); this.tails[b.name] = t;
     });
-    const mesh = this.mesh = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial({ color: 0 }));
+    const mesh = this.mesh = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true }));
     mesh.add(bones[0]); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
     this.scene.add(mesh);
     this.byName = Object.fromEntries(bones.map(b => [b.name, b]));
     this.rest = bones.map(b => [b, b.quaternion.clone()]);
 
     // muscle hint ribbons, skinned to the same skeleton
-    const lp = [], li = [], lw = [], idx = []; let base = 0; const LW = 0.045;
+    const lp = [], li = [], lw = [], ln = [], idx = []; let base = 0; const LW = 0.045;
     for (const L of d.lines) {
       const n = L.length;
       for (let i = 0; i < n; i++) {
@@ -66,7 +67,7 @@ export class FigureView {
         const a = new THREE.Vector3(...L[Math.max(0, i - 1)].p), b = new THREE.Vector3(...L[Math.min(n - 1, i + 1)].p);
         const sd = new THREE.Vector3().crossVectors(b.sub(a).normalize(), nr).normalize();
         const w = LW * Math.pow(Math.sin(Math.PI * (i + 0.5) / n), 0.6);
-        for (const k of [-1, 1]) { const q = p.clone().addScaledVector(sd, w * k); lp.push(q.x, q.y, q.z); li.push(...L[i].si); lw.push(...L[i].sw); }
+        for (const k of [-1, 1]) { const q = p.clone().addScaledVector(sd, w * k); lp.push(q.x, q.y, q.z); li.push(...L[i].si); lw.push(...L[i].sw); ln.push(...L[i].n); }
         if (i < n - 1) { const v = base + i * 2; idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
       }
       base += n * 2;
@@ -75,24 +76,28 @@ export class FigureView {
     lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setIndex(idx);
     lg.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(li, 4));
     lg.setAttribute('skinWeight', new THREE.Float32BufferAttribute(lw, 4));
-    this.lines = new THREE.SkinnedMesh(lg, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    lg.setAttribute('normal', new THREE.Float32BufferAttribute(ln, 3));
+    lg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(lp.length), 3));
+    this.lines = new THREE.SkinnedMesh(lg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     mesh.add(this.lines); this.lines.bind(mesh.skeleton, mesh.bindMatrix);
+    this.boneIdx = Object.fromEntries(d.bones.map((b, i) => [b.name, i]));
+    this.setHighlight(null);
 
     // props (band, kettlebell, roller, block): solid props get an outline, the band is drawn as a beige line
     this.props = new THREE.Group(); this.bands = new THREE.Group(); this.scene.add(this.props, this.bands);
-    this.black = new THREE.MeshBasicMaterial({ color: 0 }); this.white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    this.black = new THREE.MeshBasicMaterial({ color: 0 }); this.white = new THREE.MeshBasicMaterial({ color: 0xff0000 });
     this.nMat = new THREE.MeshNormalMaterial();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: { tM: { value: null }, tN: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() },
-        navy: { value: hx(0x0F1B33) }, cream: { value: hx(0xF5EFE3) }, beige: { value: hx(0xD9C8A9) }, near: { value: 1 }, far: { value: 200 }, th: { value: 1.6 } },
+        navy: { value: hx(0x0F1B33) }, amber: { value: hx(0xE8A04A) }, cream: { value: hx(0xF5EFE3) }, beige: { value: hx(0xD9C8A9) }, near: { value: 1 }, far: { value: 200 }, th: { value: 1.6 } },
       vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position,1.);}',
-      fragmentShader: `uniform sampler2D tM,tN,tD;uniform vec2 px;uniform vec3 navy,cream,beige;uniform float near,far,th;varying vec2 v;
+      fragmentShader: `uniform sampler2D tM,tN,tD;uniform vec2 px;uniform vec3 navy,cream,beige,amber;uniform float near,far,th;varying vec2 v;
         float ld(vec2 p){float z=texture2D(tD,p).x;return (2.*near*far)/(far+near-(z*2.-1.)*(far-near));}
         float a(vec2 p){return texture2D(tN,p).a;}
-        void main(){vec2 o=px*th;float d0=ld(v),dm=0.,cm=0.;
-          for(int i=0;i<8;i++){float an=float(i)*.785398;vec2 q=v+vec2(cos(an),sin(an))*o;dm=max(dm,abs(ld(q)-d0)/d0);cm=max(cm,abs(a(q)-a(v)));}
+        void main(){vec2 o=px*th;float d0=ld(v),dm=0.,cm=0.,hg=texture2D(tM,v).g;
+          for(int i=0;i<8;i++){float an=float(i)*.785398;vec2 q=v+vec2(cos(an),sin(an))*o;dm=max(dm,abs(ld(q)-d0)/d0);cm=max(cm,abs(a(q)-a(v)));hg=max(hg,max(texture2D(tM,v+vec2(cos(an),sin(an))*o*2.).g,texture2D(tM,v+vec2(cos(an),sin(an))*o*4.).g));}
           float sil=max(cm,smoothstep(.035,.06,dm));
-          vec3 col=mix(navy,beige,texture2D(tM,v).r);col=mix(col,cream,sil);gl_FragColor=vec4(col,1.);}`
+          vec4 m=texture2D(tM,v);vec3 col=mix(navy,mix(beige,amber,m.g),m.r);col=mix(col,mix(cream,amber,smoothstep(.15,.45,hg)),sil);gl_FragColor=vec4(col,1.);}`
     }));
     this.s2 = new THREE.Scene(); this.s2.add(this.quad);
     this.oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -260,8 +265,28 @@ export class FigureView {
     const up = this.ex.camUp ?? 1; this.cam.position.set(c.x + Math.sin(yaw) * dist, c.y + up, c.z + Math.cos(yaw) * dist); this.cam.lookAt(c);
   }
 
+  // Colour the stretched muscle: target = [{ b: [bone names], f: [x,y,z] facing in rest pose }]
+  setHighlight(target) {
+    const B = (target || []).map(t => ({ ids: new Set(t.b.map(n => this.boneIdx[n])), f: t.f }));
+    for (const geo of [this.mesh.geometry, this.lines.geometry]) {
+      const si = geo.attributes.skinIndex.array, sw = geo.attributes.skinWeight.array, nr = geo.attributes.normal.array, col = geo.attributes.color.array, line = geo !== this.mesh.geometry;
+      for (let v = 0; v < col.length / 3; v++) {
+        let h = 0;
+        for (const t of B) {
+          let w = 0; for (let k = 0; k < 4; k++) if (t.ids.has(si[v * 4 + k])) w += sw[v * 4 + k];
+          if (t.f) { const dp = nr[v * 3] * t.f[0] + nr[v * 3 + 1] * t.f[1] + nr[v * 3 + 2] * t.f[2]; w *= Math.min(1, Math.max(0, (dp + 0.3) / 0.5)); }
+          h = Math.max(h, w);
+        }
+        h = Math.min(1, Math.max(0, (h - 0.15) / 0.35));
+        col[v * 3] = line ? 1 : 0; col[v * 3 + 1] = h; col[v * 3 + 2] = 0;
+      }
+      geo.attributes.color.needsUpdate = true;
+    }
+  }
+
   async setExercise(ex) {
     await this.ready;
+    this.setHighlight(ex.target);
     this.ex = ex; this.t = 0; this.z0 = undefined; this.buildProps();
     // a roller that stays put while the body rolls over it: place it under the bone once
     for (const m of this.props.children) if (m.userData.type === 'roller' && m.userData.fixAt !== undefined) {

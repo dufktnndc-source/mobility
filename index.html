@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mobility</title>
-<meta name="claude:search" content="Mobility ist eine minimalistische Handy-Web-App für Dehn- und Mobility-Workouts. Auf der Startseite stehen die Routine Daily, eine Wochenübersicht, Statistiken und die eigenen Routinen. Navyblauer Hintergrund mit Creme- und Beigetönen, umschaltbar zwischen Deutsch und Englisch.">
+<title>Lentio</title>
+<meta name="claude:search" content="Lentio ist eine minimalistische Handy-Web-App für Dehn- und Mobilitäts-Workouts. Auf der Startseite stehen die Routine Daily, eine Wochenübersicht, Statistiken und die eigenen Routinen. Navyblauer Hintergrund mit Creme- und Beigetönen, umschaltbar zwischen Deutsch und Englisch.">
 <meta name="theme-color" content="#0F1B33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mobility">
+<meta name="apple-mobile-web-app-title" content="Lentio">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/brand/app-icon/apple-touch-icon.png">
 <link rel="icon" href="assets/brand/app-icon/favicon.ico" sizes="any">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
-  --bg:#0F1B33;--card:#18284A;--line:#263A62;--cream:#F5EFE3;--beige:#D9C8A9;--muted:#9AA6BF;
+  --bg:#0F1B33;--card:#18284A;--line:#263A62;--cream:#F5EFE3;--beige:#D9C8A9;--muted:#9AA6BF;--accent:#E8A04A;
   --r:20px;--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
@@ -37,7 +37,7 @@ button:focus-visible{outline:2px solid var(--beige);outline-offset:3px;border-ra
 .kick{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}
 #v-home:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - var(--safe-t) - var(--safe-b) - 142px);min-height:470px}
 .hello{margin:14px 0 0}
-.hello h1{font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.hello h1{font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin-top:6px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
 .day{display:grid;justify-items:center;gap:1px;font-size:10px;font-weight:600;color:var(--muted);padding:7px 0;border-radius:12px}
 .day i{font-style:normal;font-weight:500;color:var(--cream);font-size:15px}
@@ -45,17 +45,17 @@ button:focus-visible{outline:2px solid var(--beige);outline-offset:3px;border-ra
 .hero{flex:1;min-height:200px;position:relative;margin-top:16px;border-radius:30px;overflow:hidden;background:linear-gradient(160deg,#1C2E55,#121F3B);border:1px solid var(--line)}
 .hero .fig{position:absolute;left:34%;right:-4px;top:12px;bottom:96px;background:url(figure/hero.png) right center/contain no-repeat;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .hero .tx{position:absolute;left:20px;right:20px;bottom:20px}
-.hero h2{font-size:68px;font-weight:800;letter-spacing:-.05em;line-height:.85;margin-top:6px}
+.hero h2{font-size:68px;font-weight:800;letter-spacing:-.02em;line-height:.85;margin-top:6px}
 .hero .sub{color:var(--muted);font-size:13px;margin-top:8px}
 .hero .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
-.hero .meta span{font-size:13px;font-weight:600;color:var(--beige)}
-.play{height:48px;padding:0 20px;border-radius:99px;background:var(--cream);color:var(--bg);font-weight:800;display:flex;align-items:center;gap:8px;flex:none}
+.hero .meta>span{font-size:13px;font-weight:600;color:var(--beige)}
+.play{height:48px;padding:0 20px;border-radius:99px;background:var(--accent);color:var(--bg);font-weight:800;display:flex;align-items:center;gap:8px;flex:none}
 .play svg{width:20px;height:20px}
 .play:disabled{opacity:.45;cursor:default}
 .stats{display:flex;justify-content:space-between;margin-top:14px;padding:0 4px}
 .stat{display:flex;align-items:baseline;gap:6px}
-.stat b{font-size:26px;font-weight:200;letter-spacing:-.03em;line-height:1}
-.stat span{font-size:11px;color:var(--muted);font-weight:600}
+.stat b{font-size:26px;font-weight:200;letter-spacing:-.03em;line-height:1;color:var(--beige)}
+.stat span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}
 .sec{margin:16px 0 10px}
 .sec h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -71,9 +71,9 @@ nav button svg{width:22px;height:22px}
 nav button[aria-current=page]{color:var(--cream)}
 .view[hidden]{display:none}
 .soon{text-align:center;padding:80px 20px;color:var(--muted)}
-.soon h1{color:var(--cream);font-size:28px;font-weight:800;margin-bottom:8px}
-.set h1{font-size:28px;font-weight:800;margin:18px 0 22px}
-.set h3{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 10px}
+.soon h1{color:var(--cream);font-size:28px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.set h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:18px 0 22px}
+.set h3{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige);margin:0 0 12px}
 .pals{display:grid;gap:10px;margin-bottom:28px}
 .pal{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r);padding:14px;text-align:left;border:2px solid transparent}
 .pal[aria-pressed=true]{border-color:var(--beige)}
@@ -99,12 +99,12 @@ nav button[aria-current=page]{color:var(--cream)}
 .segs i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--cream)}
 .stage{flex:1;min-height:240px;position:relative;margin:4px -20px 0}
 .stage .lbl{position:absolute;left:20px;top:14px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}
-.pl-info h2{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.02;max-width:280px}
+.pl-info h2{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.02;max-width:280px}
 .pl-info p{color:var(--muted);font-size:14px;margin-top:8px;max-width:300px;min-height:42px}
 .pl-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
-.big{font-size:56px;font-weight:300;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--cream);white-space:nowrap}
+.big{font-size:56px;font-weight:200;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--beige);white-space:nowrap}
 .big small{font-size:24px;color:var(--beige);font-weight:400;letter-spacing:0}
-.unit{font-size:12px;color:var(--beige);font-weight:600;margin-top:8px}
+.unit{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige);margin-top:10px}
 .ctrls{display:flex;align-items:center;gap:10px;flex:none}
 .ctrls .main{width:64px;height:64px;border-radius:50%;background:var(--cream);color:var(--bg);display:grid;place-items:center}
 .ctrls .main svg{width:26px;height:26px}
@@ -113,16 +113,16 @@ nav button[aria-current=page]{color:var(--cream)}
 .skip{position:absolute;right:20px;bottom:8px;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;color:var(--beige);font-weight:700;font-size:14px}
 .skip svg,.rest .sm svg{width:20px;height:20px}
 .rest{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
-.rest h2{font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:.9;color:var(--cream)}
+.rest h2{font-size:64px;font-weight:800;letter-spacing:-.02em;line-height:.9;color:var(--cream)}
 .rest .rt{font-size:112px;font-weight:200;letter-spacing:-.06em;line-height:1;color:var(--beige);font-variant-numeric:tabular-nums}
 .rest .nx{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.rest .nx span{color:var(--muted);font-size:13px}.rest .nx b{display:block;font-size:19px;margin-top:2px;color:var(--cream)}
+.rest .nx span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}.rest .nx b{display:block;font-size:19px;margin-top:2px;color:var(--cream)}
 .rest .sm{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--beige);font-weight:700;font-size:14px;flex:none}
 #player.resting .pl-info,#player.resting .pl-row,#player.resting .skip{display:none}
 #player.resting .stage{flex:none;height:min(36vh,300px);min-height:200px;margin:16px 0 0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:rgba(245,239,227,.03)}
 #player.resting .stage .lbl{left:16px}
 .done{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
-.done h2{font-size:72px;font-weight:800;letter-spacing:-.05em;line-height:.95}
+.done h2{font-size:60px;font-weight:800;letter-spacing:-.02em;line-height:.95}
 .done p{color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
 .done .play{margin-top:16px;align-self:flex-start;height:52px;padding:0 28px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -131,7 +131,7 @@ nav button[aria-current=page]{color:var(--cream)}
 <body>
 
 <header class="top">
-  <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 44 A30 30 0 0 1 80 44" fill="none" stroke="#D9C8A9" stroke-width="7" stroke-linecap="round"/><circle cx="80" cy="44" r="8" fill="#D9C8A9"/><text x="50" y="96" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="60" fill="currentColor">M</text></svg>Mobility</div>
+  <div class="logo"><svg viewBox="250 250 540 520" aria-hidden="true"><path d="M312 420 V720 H612" fill="none" stroke="#F5EFE3" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/><path d="M312 290 A430 430 0 0 1 737.8 660.2" fill="none" stroke="#D9C8A9" stroke-width="30" stroke-linecap="round"/><circle cx="737.8" cy="660.2" r="40" fill="#E8A04A"/></svg>Lentio</div>
   <div class="lang" role="group" aria-label="Sprache / Language">
     <button id="l-de" data-l="de">DE</button><button id="l-en" data-l="en">EN</button>
   </div>
