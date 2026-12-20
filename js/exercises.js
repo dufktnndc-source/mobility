@@ -703,7 +703,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['shoulder01.L', 'upperarm01.L'], f: [0, 0, -1] }],
     name: { de: 'Schläfer-Dehnung', en: 'Sleeper stretch' },
     cue: { de: 'Leg dich auf die linke Seite, Oberarm vor dir, Ellbogen 90 Grad. Drück den Unterarm mit der anderen Hand sanft Richtung Boden.', en: 'Lie on your left side, upper arm in front, elbow at 90 degrees. Gently press the forearm toward the floor with your other hand.' },
-    keys: [SLP(0.75), SLP(1)], period: 6, yaw: -60, pitch: 60, side: 'L', mirrorYaw: true,
+    keys: [SLP(0.4), SLP(1)], period: 6, yaw: -60, pitch: 60, side: 'L', mirrorYaw: true,
     contacts: [['lowerleg01.L', 0.5], ['upperarm01.L', 0.2], ['upperleg01.L', 0.3]], anchor: 'root'
   }),
   'puppy': p3({
