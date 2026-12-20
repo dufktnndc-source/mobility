@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Thumbnails</title>
+<style>body{margin:0;background:#0F1B33}#s{width:360px;height:420px}</style></head><body><div id="s"></div>
+<script type="module">
+// Renders a transparent card thumbnail for every exercise (muscle highlight turned beige).
+// Run: node tools/thumbs.js (needs a local server on port 8770 serving the repo).
+import { FigureView } from '../js/figure.js';
+import { EXERCISES } from '../js/exercises.js';
+const fig = new FigureView(document.getElementById('s'), { dataUrl: '../figure/figure.json' });
+const NV = [15, 27, 51], AM = [232, 160, 74], BE = [217, 200, 169], out = {};
+for (const [id, ex] of Object.entries(EXERCISES)) {
+  await fig.setExercise(ex); fig.t = 0; fig.draw();
+  const src = fig.r.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    let a = 0; for (let k = 0; k < 3; k++) a = Math.max(a, (d[i + k] - NV[k]) / (255 - NV[k]));
+    a = Math.min(1, Math.max(0, a));
+    const rgb = [0, 1, 2].map(k => a > 0.001 ? Math.min(255, Math.max(0, NV[k] + (d[i + k] - NV[k]) / a)) : 0);
+    const dist = Math.hypot(rgb[0] - AM[0], rgb[1] - AM[1], rgb[2] - AM[2]);
+    const col = dist < 70 ? BE : rgb;
+    d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = Math.round(a * 255);
+  }
+  g.putImageData(im, 0, 0); out[id] = c.toDataURL('image/png');
+}
+window.thumbs = out;
+</script></body></html>

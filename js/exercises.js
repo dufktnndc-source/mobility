@@ -130,6 +130,7 @@ const KS_B = { ...KS_A, ...spine([[0, 1, -0.04], [0, 1, -0.05], [0, 1, -0.05], [
 
 export const EXERCISES = {
   'hip-flexor': {
+    areas: ['hip', 'thigh'], equip: 'none', art: 'static', pos: 'kneel', level: 'easy', sided: true, secs: 45,
     target: [{"b": ["pelvis.L", "upperleg01.L", "upperleg02.L"], "f": [0, 0, 1]}],
     name: { de: 'Hüftbeuger-Dehnung im Kniestand', en: 'Half-kneeling hip flexor stretch' },
     cue: { de: 'Po anspannen, Becken einrollen, minimal nach vorn schieben, hinteren Arm hoch.', en: 'Squeeze your glutes, tuck the pelvis, shift slightly forward, back arm up.' },
@@ -137,6 +138,7 @@ export const EXERCISES = {
     contacts: [['foot.R', 0.75], ['lowerleg01.L', 0.5]], anchor: 'foot.R'
   },
   'hip-switch': {
+    areas: ['hip'], equip: 'none', art: 'dynamic', pos: 'sit', level: 'medium', sided: false, secs: 60,
     target: [{"b": ["pelvis.L", "pelvis.R"]}, {"b": ["upperleg01.L", "upperleg01.R"], "f": [0, 0, -1]}],
     name: { de: '90/90 Hip Switches', en: '90/90 hip switches' },
     cue: { de: 'Knie von Seite zu Seite kippen, Oberkörper bleibt aufrecht.', en: 'Tip both knees side to side, keep your chest tall.' },
@@ -144,6 +146,7 @@ export const EXERCISES = {
     contacts: [['upperleg01.R', 0.8], ['upperleg01.L', 0.8]], anchor: 'root'
   },
   'hamstring-band': {
+    areas: ['hamstrings'], equip: 'band', art: 'static', pos: 'lie', level: 'easy', sided: true, secs: 60,
     target: [{"b": ["upperleg01.R", "upperleg02.R"], "f": [0, 0, -1]}],
     name: { de: 'Beinbeuger-Dehnung mit Band', en: 'Hamstring stretch with band' },
     cue: { de: 'Bein gestreckt hochziehen, gegen das Band drücken, dann tiefer gehen.', en: 'Pull the straight leg up, press into the band, then go deeper.' },
@@ -152,6 +155,7 @@ export const EXERCISES = {
     props: [{ type: 'band', from: ['metacarpal3.L', 'metacarpal3.R'], to: 'foot.R' }]
   },
   'squat-hold': {
+    areas: ['hip', 'calf'], equip: 'kettlebell', art: 'static', pos: 'stand', level: 'medium', sided: false, secs: 30,
     target: [{"b": ["upperleg01.L", "upperleg02.L"], "f": [-1, 0, 0]}, {"b": ["upperleg01.R", "upperleg02.R"], "f": [1, 0, 0]}],
     name: { de: 'Hocke halten', en: 'Deep squat hold' },
     cue: { de: 'Fersen erhöht, tief runter, Ellbogen drücken die Knie sanft nach außen.', en: 'Heels raised, sink deep, elbows gently press the knees out.' },
@@ -160,6 +164,7 @@ export const EXERCISES = {
     props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.R'], offset: [0, -1.15, 0.15] }]
   },
   'roll-quad': {
+    areas: ['thigh'], equip: 'roller', art: 'dynamic', pos: 'lie', level: 'easy', sided: true, secs: 30,
     target: [{"b": ["upperleg01.R", "upperleg02.R"], "f": [0, 0, 1]}],
     name: { de: 'Faszienrolle Oberschenkel vorne', en: 'Foam roll front thigh' },
     cue: { de: 'Langsam rollen, an festen Stellen kurz bleiben und atmen.', en: 'Roll slowly, pause on tight spots and breathe.' },
@@ -168,6 +173,7 @@ export const EXERCISES = {
     props: [{ type: 'roller', bone: 'upperleg02.R', fixAt: 0.25, f: 0.3, gap: 1.75 }]
   },
   'roll-calf': {
+    areas: ['calf'], equip: 'roller', art: 'dynamic', pos: 'sit', level: 'easy', sided: true, secs: 30,
     target: [{"b": ["lowerleg01.R", "lowerleg02.R"], "f": [0, 0, -1]}],
     name: { de: 'Faszienrolle Wade', en: 'Foam roll calf' },
     cue: { de: 'Langsam rollen, an festen Stellen kurz bleiben und atmen.', en: 'Roll slowly, pause on tight spots and breathe.' },
@@ -176,20 +182,22 @@ export const EXERCISES = {
     props: [{ type: 'roller', bone: 'lowerleg01.R', fixAt: 0.25, f: 0.6, gap: 1.25 }]
   },
   'kneeling-sit': {
+    areas: ['calf', 'thigh'], equip: 'none', art: 'static', pos: 'kneel', level: 'easy', sided: false, secs: 90,
     target: [{"b": ["upperleg02.L", "lowerleg01.L", "lowerleg02.L"], "f": [0, 0, 1]}, {"b": ["upperleg02.R", "lowerleg01.R", "lowerleg02.R"], "f": [0, 0, 1]}],
     name: { de: 'Kniesitz', en: 'Kneeling sit' },
     cue: { de: 'Po auf die Fersen, Fußrücken flach, Oberkörper aufrecht. Zu intensiv? Kissen zwischen Po und Fersen.', en: 'Sit back on your heels, tops of the feet flat, chest tall. Too intense? Put a cushion between seat and heels.' },
     keys: [KS_A, KS_A], period: 5, yaw: 70, hands: { L: { f: [0, -0.35, 1], n: [0, -1, -0.3] }, R: { f: [0, -0.35, 1], n: [0, -1, -0.3] } },
     contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['foot.R', 0.35], ['foot.L', 0.35]], anchor: 'lowerleg01.R'
   },
-  // kept for the #demo link
   'lunge-reach': {
+    areas: ['hip'], equip: 'none', art: 'dynamic', pos: 'kneel', level: 'easy', sided: true, secs: 45,
     name: { de: 'Dynamischer Ausfallschritt', en: 'Dynamic lunge with reach' },
     cue: { de: 'Hüfte langsam nach vorne schieben, Arm lang nach oben strecken.', en: 'Slowly shift your hips forward and reach long overhead.' },
     keys: [
       { ...HF_A, ...spine([[0, 1, -0.05], [0, 1, -0.08], [0.03, 1, -0.08], [0.05, 1, -0.06], [0.06, 1, -0.02]], [0.03, 1, 0.08], [0, 1, 0.12]), ...leg('L', [0, -1, -0.25], [0, -0.03, -1], [0, -0.7, -1]), ...arm('L', [0.25, 1, 0.15], [0.15, 1, 0.2]), ...arm('R', [-0.12, -1, 0.45], [0, -0.55, 1]) },
       { ...HF_A, ...spine([[0, 1, -0.18], [0, 1, -0.22], [-0.05, 1, -0.22], [-0.1, 1, -0.2], [-0.12, 1, -0.15]], [-0.05, 1, 0], [-0.03, 1, 0.05]), ...leg('R', [0, -0.32, 1], [0, -1, -0.5], [0, -0.25, 1]), ...leg('L', [0, -1, -0.75], [0, -0.12, -1], [0, -0.55, -1]), ...arm('L', [-0.35, 1, -0.25], [-0.45, 1, -0.3]), ...arm('R', [-0.12, -1, 0.45], [0, -0.55, 1]) }
     ],
-    period: 4.5, yaw: 70, contacts: [['foot.R', 0.75], ['lowerleg01.L', 0.5]], anchor: 'foot.R'
+    period: 4.5, yaw: 70, side: 'L', mirrorYaw: true, contacts: [['foot.R', 0.75], ['lowerleg01.L', 0.5]], anchor: 'foot.R',
+    target: [{ b: ['pelvis.L', 'upperleg01.L', 'upperleg02.L'], f: [0, 0, 1] }]
   }
 };

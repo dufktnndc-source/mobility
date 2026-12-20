@@ -125,6 +125,69 @@ nav button[aria-current=page]{color:var(--cream)}
 .done h2{font-size:60px;font-weight:800;letter-spacing:-.02em;line-height:.95}
 .done p{color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
 .done .play{margin-top:16px;align-self:flex-start;height:52px;padding:0 28px}
+
+/* Exercises tab */
+.ex-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 14px}
+.ex-hd h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.ex-search{height:44px;border-radius:99px;background:var(--card);display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--muted)}
+.ex-search svg{width:18px;height:18px;flex:none}
+.ex-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--cream);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.ex-search input::placeholder{color:var(--muted)}
+.ex-fbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.ex-fbtn{border:1px solid var(--line);border-radius:14px;height:64px;display:grid;justify-items:center;align-content:center;gap:4px;color:var(--cream);padding:0 4px}
+.ex-fbtn svg{width:20px;height:20px}.ex-fbtn span{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ex-fbtn.on{background:var(--cream);border-color:var(--cream);color:var(--bg)}.ex-fbtn.on span{color:var(--bg)}
+.ex-sub{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px;min-height:24px}
+.ex-count{font-size:11px;color:var(--muted);font-weight:600}
+.ex-reset{font-size:12px;color:var(--muted);text-decoration:underline;min-height:32px}
+.ex-favs{display:flex;gap:8px;overflow-x:auto;margin-right:-20px;padding-right:20px;scrollbar-width:none}.ex-favs::-webkit-scrollbar{display:none}
+.ex-fav{flex:0 0 172px;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:6px 10px 6px 6px;text-align:left}
+.ex-fav i{width:44px;height:44px;flex:none;background:center/contain no-repeat}.ex-fav b{font-size:12px;line-height:1.2}
+.ex-areas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ex-area{height:74px;border-radius:16px;border:1px solid var(--line);position:relative;overflow:hidden;padding:12px 14px;text-align:left;display:flex;flex-direction:column}
+.ex-area i{position:absolute;right:-10px;top:-4px;width:90px;height:90px;opacity:.55;background:center/contain no-repeat}
+.ex-area b{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2;position:relative}.ex-area span{font-size:11px;color:var(--muted);font-weight:600;position:relative}
+.ex-area.empty{opacity:.55}
+.ex-bar{height:40px;display:flex;align-items:center;margin-top:6px}
+.ex-back{width:40px;height:40px;margin-left:-10px;display:grid;place-items:center;color:var(--cream)}.ex-back svg{width:22px;height:22px}
+.ex-fchips{display:flex;gap:8px;overflow-x:auto;margin-right:-20px;padding-right:20px;scrollbar-width:none}.ex-fchips::-webkit-scrollbar{display:none}
+.ex-fchip{flex:none;height:34px;padding:0 10px 0 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:4px}
+.ex-fchip svg{width:14px;height:14px}.ex-fchip.on{background:var(--cream);border-color:var(--cream);color:var(--bg)}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ex-card{background:var(--card);border-radius:18px;padding:8px 8px 12px;position:relative;cursor:pointer}
+.ex-th{height:130px;background:center/contain no-repeat}
+.ex-card b{display:block;font-size:14px;line-height:1.25;font-weight:800;padding:0 6px;min-height:35px}
+.ex-card span{display:block;font-size:11px;color:var(--muted);font-weight:600;padding:4px 6px 0}
+.ex-heart{position:absolute;right:2px;top:2px;width:42px;height:42px;display:grid;place-items:center;color:var(--muted)}.ex-heart svg{width:18px;height:18px}.ex-heart.on{color:var(--cream)}
+.ex-empty{color:var(--muted);margin-top:24px;font-size:14px}
+#ex-sheet{position:fixed;inset:0;z-index:30;background:rgba(8,14,28,0);transition:background .2s}#ex-sheet.on{background:rgba(8,14,28,.55)}#ex-sheet[hidden]{display:none}
+.ex-sheet-in{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--card);border-radius:28px 28px 0 0;padding:12px 20px calc(var(--safe-b) + 24px);transform:translateY(100%);transition:transform .22s ease}
+#ex-sheet.on .ex-sheet-in{transform:none}
+.ex-handle{width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.ex-opt{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-align:left}
+.ex-opt b{display:block;font-size:16px}.ex-opt small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+.ex-opt i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.ex-opt[aria-pressed=true] i{border-color:var(--cream)}.ex-opt[aria-pressed=true] i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cream)}
+.ex-apply{margin-top:20px;width:100%;height:54px;border-radius:99px;background:var(--accent);color:var(--bg);font-weight:800;font-size:16px}
+#ex-detail{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 8px) 20px calc(var(--safe-b) + 16px)}
+#ex-detail[hidden]{display:none}
+.exd-in{flex:1;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto;min-height:0}
+.exd-top{display:flex;justify-content:space-between;align-items:center;height:40px}
+.exd-top button{width:40px;height:40px;display:grid;place-items:center;color:var(--cream)}.exd-top button:first-child{margin-left:-10px}.exd-top svg{width:22px;height:22px}
+#exd-fav{color:var(--muted)}#exd-fav.on{color:var(--cream)}#exd-fav svg{width:20px;height:20px}
+.exd-stage{flex:1;min-height:150px;margin:0 -20px;position:relative}
+#exd-name{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+#exd-cue{color:var(--muted);font-size:14px;margin-top:8px}
+.exd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.exd-row small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}
+.exd-wheel{position:relative;width:170px;height:200px;flex:none}
+.exd-wheel::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);pointer-events:none}
+#exd-wheel{height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:80px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);overscroll-behavior:contain}
+#exd-wheel::-webkit-scrollbar{display:none}
+#exd-wheel div{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:34px;font-weight:200;color:var(--beige);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#exd-try{margin-top:12px;width:100%;height:54px;border-radius:99px;background:var(--cream);color:var(--bg);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
+#exd-try svg{width:20px;height:20px}
+@media(max-height:700px){.exd-wheel,#exd-wheel{height:160px}#exd-wheel{padding:60px 0}.exd-wheel::before{top:60px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -162,7 +225,7 @@ nav button[aria-current=page]{color:var(--cream)}
   </div>
 </main>
 
-<main id="v-lib" class="view soon" hidden><h1 data-i="tabLib">Übungen</h1><p data-i="libSoon">Hier findest du bald alle Übungen.</p></main>
+<main id="v-lib" class="view" hidden><div id="lib"></div></main>
 <main id="v-prog" class="view soon" hidden><h1 data-i="tabProg">Fortschritt</h1><p data-i="progSoon">Hier siehst du bald deinen Fortschritt.</p></main>
 <main id="v-set" class="view set" hidden>
   <h1 data-i="tabSet">Einstellungen</h1>
@@ -237,6 +300,7 @@ function render(){
   $('#daily-sub').textContent=di?t.dailySub:t.noEx;
   $('#daily-meta').textContent=di?`${di.n} ${t.ex} · ${di.min} Min`:t.dailyMeta;
   $('#daily-count').textContent=`${di?di.n:0} ${t.ex}`;
+  window.renderLib?.();
   $('#greet').textContent=(h<11?t.morning:h<18?t.day:t.evening)+'.';
   $('#date').textContent=now.toLocaleDateString(t.locale,{weekday:'long',day:'numeric',month:'long'});
   const wd=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-wd);
@@ -251,11 +315,22 @@ document.addEventListener('click',e=>{
     document.querySelectorAll('nav button').forEach(b=>b.removeAttribute('aria-current'));v.setAttribute('aria-current','page');scrollTo(0,0);return}
   if(e.target.closest('.soon-btn'))toast(T[lang].comingSoon);
 });
-window.rerender=render;
+window.rerender=render;window.toast=toast;
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
+<div id="ex-sheet" hidden><div class="ex-sheet-in"><div class="ex-handle"></div><div id="ex-sheet-body"></div></div></div>
+<section id="ex-detail" hidden aria-modal="true" role="dialog"><div class="exd-in">
+  <div class="exd-top"><button id="exd-back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="exd-fav" aria-label="Favorit"></button></div>
+  <div class="exd-stage" id="exd-stage"></div>
+  <div class="kick" id="exd-lbl"></div>
+  <h2 id="exd-name"></h2>
+  <p id="exd-cue"></p>
+  <div class="exd-row"><div><div class="kick" id="exd-dur"></div><small id="exd-per"></small></div><div class="exd-wheel"><div id="exd-wheel"></div></div></div>
+  <button id="exd-try"></button>
+</div></section>
 <script type="module" src="js/player.js"></script>
+<script type="module" src="js/library.js"></script>
 </body>
 </html>
