@@ -268,7 +268,7 @@ export class FigureView {
         g.add(body, handle, l, r); this.props.add(g);
       }
       if (pr.type === 'roller') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.6, 28), this.black); m.rotation.z = Math.PI / 2; m.userData = { ...pr }; this.props.add(m); }
-      if (pr.type === 'wall') { const m = new THREE.Mesh(new THREE.BoxGeometry(7, 22, 0.4), this.black); m.userData = { ...pr }; this.props.add(m); }
+      if (pr.type === 'wall') { const m = new THREE.Mesh(new THREE.BoxGeometry(7, pr.h || 22, 0.4), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'post') { const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 22, 1.1), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'block') { const m = new THREE.Mesh(new THREE.BoxGeometry(...(pr.size || [4.8, 0.45, 1.5])), this.black); m.userData = { ...pr }; this.props.add(m); }
     }
@@ -350,7 +350,7 @@ export class FigureView {
       this.pose(m.userData.fixAt); m.userData.fixed = this.pt(m.userData.bone, m.userData.f).add(new THREE.Vector3(0, -m.userData.gap, 0));
     }
     for (const m of this.props.children) if (m.userData.type === 'post' || m.userData.type === 'wall') {
-      this.pose(0); const p = this.pt(m.userData.bone, m.userData.f); m.userData.fixed = new THREE.Vector3(p.x + (m.userData.dx || 0), 11, p.z + (m.userData.dz || 0));
+      this.pose(0); const p = this.pt(m.userData.bone, m.userData.f); m.userData.fixed = new THREE.Vector3(p.x + (m.userData.dx || 0), (m.userData.h || 22) / 2, p.z + (m.userData.dz || 0));
     }
     for (const m of this.props.children) if (m.userData.type === 'block' && m.userData.under) {
       this.pose(m.userData.fixAt || 0); const u = m.userData.under.map(n => this.pt(n, m.userData.f ?? 0)), c = u.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / u.length);

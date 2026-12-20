@@ -787,3 +787,156 @@ Object.assign(EXERCISES, {
     contacts: [['upperleg02.R', 0.7], ['upperleg02.L', 0.7], ['spine04', 0.5]], anchor: 'root'
   })
 });
+
+// ---------- Rest · Runde 3 (Beinrückseite, Wade) ----------
+const ARMS_SIDE = { ...arm('R', [-0.3, -0.03, 0.95], [-0.2, -0.02, 0.98]), ...arm('L', [0.3, -0.03, 0.95], [0.2, -0.02, 0.98]) };
+const LUW = d => ({ ...BASE.supine, ...leg('R', [-0.06 - 0.06 * d, 1, 0.04], [-0.04 - 0.06 * d, 1, 0.04], [0, 0.25, -1]), ...leg('L', [0.06 + 0.06 * d, 1, 0.04], [0.04 + 0.06 * d, 1, 0.04], [0, 0.25, -1]),
+  ...arm('R', [-0.9, -0.03, -0.4], [-0.9, -0.02, -0.4]), ...arm('L', [0.9, -0.03, -0.4], [0.9, -0.02, -0.4]) });
+
+const PYR = d => ({ root: rx(ROOT, 55 + 10 * d), ...spine([[0, 0.05 - 0.1 * d, 1], [0, -0.1 - 0.1 * d, 1], [0, -0.25 - 0.1 * d, 1], [0, -0.38 - 0.1 * d, 0.95], [0, -0.48 - 0.1 * d, 0.9]], [0, -0.6, 0.8], [0, -0.7, 0.72]),
+  ...leg('L', [0.06, -0.93, 0.37], [0.05, -0.93, 0.37], [0, -0.25, 1]), ...leg('R', [-0.06, -0.93, -0.37], [-0.05, -0.93, -0.37], [-0.35, -0.25, 0.9]),
+  ik: [{ limb: 'arm.L', at: 'foot.L', f: 0.4, off: [1.3, 2.4, 0], pole: [0.3, 0, -1] }, { limb: 'arm.R', at: 'foot.L', f: 0.4, off: [-1.5, 2.4, 0], pole: [-0.3, 0, -1] }] });
+const BLK = n => ({ type: 'block', under: [n], size: [1.3, 0, 2.2], gap: 0.25 });
+
+const SPL = d => ({ ...spine([[0, 1, 0.1], [0, 1, 0.08], [0, 1, 0.06], [0, 1, 0.04], [0, 1, 0.02]], [0, 1, 0.08], [0, 1, 0.12]),
+  ...leg('L', [0.05, -0.38 - 0.05 * d, 0.92], [0.04, -0.3 - 0.03 * d, 0.95], [0, 0.95, 0.3]), ...leg('R', [-0.05, -0.55 - 0.1 * d, -0.84], [0, -0.05, -1], [0, -0.5, -0.87]),
+  ik: [{ limb: 'arm.L', at: 'root', off: [2.3, -1.4, 0.4], pole: [0.3, 0, -1] }, { limb: 'arm.R', at: 'root', off: [-2.3, -1.4, 0.4], pole: [-0.3, 0, -1] }] });
+
+const HS_A = { root: rx(ROOT, 40), ...spine([[0, 0.8, 0.6], [0, 0.75, 0.66], [0, 0.7, 0.7], [0, 0.65, 0.76], [0, 0.6, 0.8]], [0, 0.55, 0.84], [0, 0.45, 0.9]),
+  ...leg('L', [0.08, -0.96, -0.28], [0.03, -0.05, -1], [0, -0.6, -0.8]), ...leg('R', [-0.08, -0.02, 1], [0, -1, 0.02], [0, -0.2, 1]),
+  ik: [{ limb: 'arm.L', floor: 'foot.R', off: [1.4, 0.3], pole: [0.3, 0, -1] }, { limb: 'arm.R', floor: 'foot.R', off: [-1.3, 0.3], pole: [-0.3, 0, -1] }] };
+const HS_B = { root: rx(ROOT, 60), ...spine([[0, 0.5, 0.87], [0, 0.42, 0.9], [0, 0.35, 0.94], [0, 0.28, 0.96], [0, 0.22, 0.97]], [0, 0.15, 1], [0, 0.05, 1]),
+  ...leg('L', [0.08, -1, -0.02], [0.03, -0.05, -1], [0, -0.6, -0.8]), ...leg('R', [-0.05, -0.53, 0.85], [-0.03, -0.53, 0.85], [0, 0.95, 0.3]),
+  ik: [{ limb: 'arm.L', floor: 'lowerleg01.R', off: [1.2, 0], pole: [0.3, 0, -1] }, { limb: 'arm.R', floor: 'lowerleg01.R', off: [-1.2, 0], pole: [-0.3, 0, -1] }] };
+
+const ALR = up => ({ ...BASE.supine, ...leg('R', [-0.1, 0.6, 0.8], [-0.02, -0.97, 0.2], [0, -0.15, 1]), ...leg('L', [0.06, up, Math.sqrt(1 - up * up)], [0.05, up, Math.sqrt(1 - up * up)], [0, 1, -up * 0.6]) });
+
+const GM = s => ({ root: rx(ROOT, 65 * s), ...spine([[0, 1 - 0.7 * s, 0.95 * s], [0, 1 - 0.68 * s, 0.95 * s], [0, 1 - 0.66 * s, 0.95 * s], [0, 1 - 0.64 * s, 0.95 * s], [0, 1 - 0.62 * s, 0.95 * s]], [0, 1 - 0.6 * s, 0.05 + 0.9 * s], [0, 1 - 0.58 * s, 0.1 + 0.85 * s]),
+  ...leg('R', [-0.08, -1, -0.28 * s], [-0.06, -1, 0.12 * s], [0, -0.25, 1]), ...leg('L', [0.08, -1, -0.28 * s], [0.06, -1, 0.12 * s], [0, -0.25, 1]), ik: HEAD_HANDS });
+
+const RDL = s => ({ root: rx(ROOT, 85 * s), ...spine([[0, 1 - 0.95 * s, s], [0, 1 - 0.95 * s, s], [0, 1 - 0.93 * s, s], [0, 1 - 0.9 * s, s], [0, 1 - 0.9 * s, s]], [0, 1 - 0.9 * s, 0.05 + 0.95 * s], [0, 1 - 0.9 * s, 0.1 + 0.9 * s]),
+  ...leg('R', [-0.06, -1, -0.15 * s], [-0.05, -1, 0.1 * s], [0, -0.25, 1]), ...leg('L', [0.08, -1 + 0.95 * s, -0.95 * s], [0.08, -1 + 0.95 * s, -0.95 * s], [0, -0.25 - 0.6 * s, 1 - 1.2 * s]),
+  ...arm('L', [-0.12, -1, 0.1 - 0.1 * s], [-0.12, -1, 0.1 - 0.1 * s]), ...arm('R', [0.12, -1, 0.1 - 0.1 * s], [0.12, -1, 0.1 - 0.1 * s]) });
+
+const TS = d => ({ ...spine([[0, 1, -0.05 * d], [0, 1, -0.05 * d], [0, 1, 0], [0, 1, 0], [0, 1, 0]], [0, 1, 0.05], [0, 1, 0.1]),
+  ...leg('R', [-0.08, -0.72, 0.69], [0, 0.5, -0.87], [0, -0.85, 0.5]), ...leg('L', [0.08, -0.72, 0.69], [0, 0.5, -0.87], [0, -0.85, 0.5]),
+  ik: [{ limb: 'arm.L', at: 'upperleg02.L', f: 0.6, off: [0, 0.6, 0], pole: [0.3, 0, -1] }, { limb: 'arm.R', at: 'upperleg02.R', f: 0.6, off: [0, 0.6, 0], pole: [-0.3, 0, -1] }] });
+
+const HD = d => ({ ...leg('R', [-0.08, -1, 0], [-0.06, -1, 0], [0, 0.15 + 0.25 * d, 1]), ...leg('L', [0.08, -1, 0], [0.06, -1, 0], [0, 0.15 + 0.25 * d, 1]) });
+
+const DD_BENT = s => leg(s, [s === 'R' ? -0.04 : 0.04, -0.92, -0.38], [0, -0.8, -0.6], [0, -0.72, 0.7]);
+const DD_STR = s => leg(s, [s === 'R' ? -0.04 : 0.04, -0.85, -0.53], [s === 'R' ? -0.02 : 0.02, -0.94, -0.33], [0, -0.3, 1]);
+
+const KW = d => ({ ...spine([[0, 1, 0.1 + 0.1 * d], [0, 1, 0.1 + 0.1 * d], [0, 1, 0.1], [0, 1, 0.08], [0, 1, 0.05]], [0, 1, 0.1], [0, 1, 0.12]),
+  ...leg('L', [0.08, -0.96 + 0.01 * d, -0.28 + 0.48 * d], [0.03, -0.05, -1], [0, -0.6, -0.8]), ...leg('R', [-0.08, -0.05 - 0.02 * d, 1], [0, -1 + 0.1 * d, 0.05 - 0.48 * d], [0, -0.25, 1]),
+  ik: [{ limb: 'arm.L', at: 'lowerleg01.R', f: 0, off: [1.3, 3.2, 1.6], pole: [0.5, -0.5, -0.5] }, { limb: 'arm.R', at: 'lowerleg01.R', f: 0, off: [-1.1, 3.2, 1.6], pole: [-0.5, -0.5, -0.5] }] });
+
+const DSR = d => ({ ...SQ_B, ...leg('R', [-0.5, 0.32 - 0.1 * d, 0.8], [-0.12, -0.8 + 0.08 * d, -0.58 - 0.1 * d], [-0.15, -0.15, 0.97]), ...leg('L', [0.5, 0.32 - 0.1 * d, 0.8], [0.12, -0.8 + 0.08 * d, -0.58 - 0.1 * d], [0.15, -0.15, 0.97]),
+  ...spine([[0, 1, 0.35 + 0.15 * d], [0, 1, 0.28 + 0.12 * d], [0, 1, 0.2 + 0.1 * d], [0, 1, 0.12], [0, 1, 0.06]], [0, 1, 0.12], [0, 1, 0.18]),
+  ik: [{ limb: 'arm.L', at: 'spine01', f: 0.4, off: [0.12, -1.8, 1.7], pole: [1, -1, 0] }, { limb: 'arm.R', at: 'spine01', f: 0.4, off: [-0.12, -1.8, 1.7], pole: [-1, -1, 0] }] });
+
+Object.assign(EXERCISES, {
+  'legs-up-wall': p2({
+    areas: ['hamstrings'], equip: 'none', art: 'static', pos: 'lie', level: 'easy', sided: false, secs: 90,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L', 'upperleg01.R', 'upperleg02.R'], f: [0, 0, 1] }],
+    name: { de: 'Beine an der Wand', en: 'Legs up the wall' },
+    cue: { de: 'Leg dich nah an eine Wand und streck die Beine an ihr hoch. Arme locker zur Seite. Atme ruhig.', en: 'Lie close to a wall and rest your legs up on it. Arms relaxed out to the side. Breathe calmly.' },
+    keys: [LUW(0), LUW(1)], period: 8, yaw: 75, hands: { L: FLOOR, R: FLOOR }, contacts: LIE, anchor: 'root',
+    props: [{ type: 'wall', bone: 'lowerleg02.R', f: 1, dx: 0.1, dz: 0.6, h: 11 }]
+  }),
+  'standing-fold': p2({
+    areas: ['hamstrings', 'back'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L', 'upperleg01.R', 'upperleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Vorbeuge im Stehen', en: 'Standing forward fold' },
+    cue: { de: 'Beug dich aus der Hüfte nach vorn und lass Kopf und Arme hängen. Knie dürfen weich sein.', en: 'Fold forward from your hips and let your head and arms hang. Soft knees are fine.' },
+    keys: [RD(0.92), RD(1)], period: 6, yaw: 90
+  }),
+  'pyramid-block': p2({
+    areas: ['hamstrings', 'hip'], equip: 'block', art: 'static', pos: 'stand', level: 'medium', sided: true, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L'], f: [0, 0, -1] }],
+    name: { de: 'Pyramide mit Block', en: 'Pyramid pose with blocks' },
+    cue: { de: 'Linker Fuß vorn, beide Beine lang. Beug dich über das vordere Bein und stütz die Hände auf Blöcke.', en: 'Left foot forward, both legs long. Fold over the front leg and rest your hands on blocks.' },
+    keys: [PYR(0), PYR(1)], period: 6, yaw: 90, side: 'L', mirrorYaw: true, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['foot.L', 0.6], ['foot.R', 0.6]], anchor: 'foot.L', props: [BLK('wrist.L'), BLK('wrist.R')]
+  }),
+  'split-prep': p2({
+    areas: ['hamstrings', 'hip'], equip: 'block', art: 'static', pos: 'kneel', level: 'hard', sided: true, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L'], f: [0, 0, -1] }, { b: ['upperleg01.R', 'pelvis.R'], f: [0, 0, 1] }],
+    name: { de: 'Spagat-Vorstufe mit Blöcken', en: 'Split prep with blocks' },
+    cue: { de: 'Linkes Bein lang nach vorn, rechtes Knie hinten am Boden. Hände auf Blöcke neben der Hüfte. Rutsch nur so weit, wie es angenehm ist.', en: 'Left leg long in front, right knee down behind. Hands on blocks beside your hips. Only slide as far as feels good.' },
+    keys: [SPL(0), SPL(1)], period: 6, yaw: 65, side: 'L', mirrorYaw: true, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['lowerleg01.R', 0.4], ['foot.L', 0.1]], anchor: 'lowerleg01.R', props: [BLK('wrist.L'), BLK('wrist.R')]
+  }),
+  'half-split-rock': p2({
+    areas: ['hamstrings'], equip: 'none', art: 'dynamic', pos: 'kneel', level: 'easy', sided: true, secs: 45,
+    target: [{ b: ['upperleg01.R', 'upperleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Halber Spagat im Wechsel', en: 'Half split rocks' },
+    cue: { de: 'Aus dem tiefen Ausfallschritt schiebst du die Hüfte zurück und streckst das vordere Bein. Dann wieder nach vorn.', en: 'From a low lunge, shift your hips back and straighten the front leg. Then come forward again.' },
+    keys: [HS_A, HS_B], period: 5, yaw: 90, side: 'R', mirrorYaw: true, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['lowerleg01.L', 0.5]], anchor: 'lowerleg01.L'
+  }),
+  'active-leg-raise': p2({
+    areas: ['hamstrings'], equip: 'none', art: 'dynamic', pos: 'lie', level: 'easy', sided: true, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L'], f: [0, 0, -1] }],
+    name: { de: 'Bein aktiv heben', en: 'Active leg raises' },
+    cue: { de: 'Leg dich auf den Rücken, rechtes Bein aufgestellt. Heb das linke Bein gestreckt so hoch es geht und senk es langsam ab.', en: 'Lie on your back, right foot flat. Lift your straight left leg as high as you can, then lower it slowly.' },
+    keys: [ALR(0.02), ALR(0.93)], period: 4, yaw: 85, side: 'L', mirrorYaw: true, hands: { L: FLOOR, R: FLOOR },
+    contacts: [...LIE, ['foot.R', 0.4]], anchor: 'root'
+  }),
+  'good-morning': p2({
+    areas: ['hamstrings', 'back'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'medium', sided: false, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L', 'upperleg01.R', 'upperleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Good Morning', en: 'Good morning' },
+    cue: { de: 'Hände an den Hinterkopf, Knie weich. Schieb den Po nach hinten und kipp den geraden Oberkörper nach vorn. Dann wieder aufrichten.', en: 'Hands behind your head, soft knees. Push your hips back and tip your straight torso forward. Then stand tall again.' },
+    keys: [GM(0), GM(1)], period: 4, yaw: 90
+  }),
+  'single-leg-rdl': p2({
+    areas: ['hamstrings', 'hip'], equip: 'kettlebell', art: 'dynamic', pos: 'stand', level: 'hard', sided: true, secs: 45,
+    target: [{ b: ['upperleg01.R', 'upperleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Einbeiniges Kreuzheben', en: 'Single-leg Romanian deadlift' },
+    cue: { de: 'Steh auf dem rechten Bein, Gewicht in beiden Händen. Kipp nach vorn, das linke Bein geht lang nach hinten. Langsam zurück.', en: 'Stand on your right leg, weight in both hands. Tip forward while your left leg reaches back. Slowly return.' },
+    keys: [RDL(0.05), RDL(1)], period: 5, yaw: 90, side: 'R', mirrorYaw: true, grip: ['L', 'R'], contacts: [['foot.R', 0.75]], anchor: 'foot.R',
+    props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.R'], offset: [0, -1.15, 0.1] }]
+  }),
+  'toe-stretch': p2({
+    areas: ['calf'], equip: 'none', art: 'static', pos: 'kneel', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['foot.L', 'foot.R'] }],
+    name: { de: 'Zehen-Dehnung kniend', en: 'Kneeling toe stretch' },
+    cue: { de: 'Knie dich hin, Zehen aufgestellt. Setz dich langsam auf die Fersen. Zu intensiv? Hände vorn abstützen.', en: 'Kneel with your toes tucked. Slowly sit back on your heels. Too intense? Support yourself with your hands in front.' },
+    keys: [TS(0), TS(1)], period: 6, yaw: 80,
+    contacts: [['lowerleg01.R', 0.1], ['lowerleg01.L', 0.1], ['toe1-1.R', 0.5], ['toe1-1.L', 0.5]], anchor: 'lowerleg01.R'
+  }),
+  'heel-drop': p2({
+    areas: ['calf'], equip: 'block', art: 'static', pos: 'stand', level: 'hard', sided: false, secs: 30,
+    target: [{ b: ['lowerleg01.L', 'lowerleg02.L', 'lowerleg01.R', 'lowerleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Ferse am Block absenken', en: 'Heel drops on a block' },
+    cue: { de: 'Stell dich mit den Fußballen auf einen Block. Lass die Fersen langsam nach unten sinken. Halt dich bei Bedarf fest.', en: 'Stand with the balls of your feet on a block. Slowly let your heels sink down. Hold on if you need to.' },
+    keys: [HD(0), HD(1)], period: 6, yaw: 80, contacts: [['toe1-1.R', 0.25], ['toe1-1.L', 0.25]], anchor: 'toe1-1.R',
+    props: [{ type: 'block', under: ['toe1-1.L', 'toe1-1.R'], size: [4.2, 0, 1.4], gap: 0.25, dz: -0.2 }]
+  }),
+  'dog-pedal': p2({
+    areas: ['calf', 'hamstrings'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['lowerleg01.L', 'lowerleg02.L', 'lowerleg01.R', 'lowerleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Herabschauender Hund, Waden treten', en: 'Downward dog, pedal the feet' },
+    cue: { de: 'Im herabschauenden Hund beugst du abwechselnd ein Knie. Die andere Ferse sinkt Richtung Boden.', en: 'In downward dog, bend one knee at a time. The other heel sinks toward the floor.' },
+    keys: [{ ...DD, ...DD_BENT('R'), ...DD_STR('L') }, { ...DD, ...DD_BENT('L'), ...DD_STR('R') }], period: 3, perCycle: 2, yaw: 80, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['toe1-1.R', 0.25], ['toe1-1.L', 0.25], ['wrist.R', 0.25], ['wrist.L', 0.25]], anchor: 'wrist.R'
+  }),
+  'knee-to-wall': p2({
+    areas: ['calf'], equip: 'none', art: 'dynamic', pos: 'kneel', level: 'medium', sided: true, secs: 45,
+    target: [{ b: ['lowerleg01.R', 'lowerleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Knie zur Wand', en: 'Knee to wall' },
+    cue: { de: 'Knie dich vor eine Wand, rechter Fuß vorn. Schieb das Knie über die Zehen zur Wand. Die Ferse bleibt am Boden.', en: 'Kneel facing a wall, right foot forward. Drive your knee over your toes toward the wall. Keep the heel down.' },
+    keys: [KW(0), KW(1)], period: 4, yaw: 90, side: 'R', mirrorYaw: true, hands: { L: hand([0, 1, 0], [0, 0, 1]), R: hand([0, 1, 0], [0, 0, 1]) },
+    contacts: [['lowerleg01.L', 0.5], ['foot.R', 0.5]], anchor: 'foot.R',
+    props: [{ type: 'wall', bone: 'foot.R', f: 1, dz: 1.2 }]
+  }),
+  'deep-squat-rock': p2({
+    areas: ['calf', 'hip'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'hard', sided: false, secs: 45,
+    target: [{ b: ['lowerleg01.L', 'lowerleg02.L', 'lowerleg01.R', 'lowerleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Schaukeln in der tiefen Hocke', en: 'Deep squat rocks' },
+    cue: { de: 'Geh in die tiefe Hocke, Hände vor der Brust. Schaukel langsam nach vorn, die Knie gehen über die Zehen. Fersen bleiben unten.', en: 'Sink into a deep squat, hands in front of your chest. Slowly rock forward, knees over toes. Keep your heels down.' },
+    keys: [DSR(0), DSR(1)], period: 4, yaw: 40,
+    contacts: [['foot.R', 0.2], ['foot.L', 0.2], ['toe1-1.R', 0.25], ['toe1-1.L', 0.25]], anchor: 'foot.R'
+  })
+});
