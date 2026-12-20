@@ -5,12 +5,12 @@ document.body.style.setProperty('--w', (new URLSearchParams(location.search).get
 // Contact sheet + automatic checks for a set of exercises: tools/sheet.html?ids=a,b&ph=0,0.5
 // Checks: body below the floor (sink) and listed contacts floating above it (float), in dm.
 import { FigureView } from '../js/figure.js';
-import { EXERCISES } from '../js/exercises.js';
+import { EXERCISES, forSide } from '../js/exercises.js';
 import * as THREE from '../vendor/three.module.min.js';
 const q = new URLSearchParams(location.search), ids = q.get('ids') ? q.get('ids').split(',') : Object.keys(EXERCISES), phs = (q.get('ph') || '0,0.5').split(',').map(Number);
 const fig = new FigureView(document.getElementById('s'), { dataUrl: '../figure/figure.json' }), report = {};
 for (const id of ids) {
-  const ex0 = EXERCISES[id], ex = ex0 && ((q.get('yaw') || q.get('pitch')) ? { ...ex0, ...(q.get('yaw') && { yaw: +q.get('yaw') }), ...(q.get('pitch') && { pitch: +q.get('pitch') }) } : ex0); if (!ex) { report[id] = 'unknown'; continue; }
+  const ex0 = EXERCISES[id] && (q.get('side') ? forSide(EXERCISES[id], EXERCISES[id].sided ? (EXERCISES[id].side === 'L' ? 'R' : 'L') : null) : EXERCISES[id]), ex = ex0 && ((q.get('yaw') || q.get('pitch')) ? { ...ex0, ...(q.get('yaw') && { yaw: +q.get('yaw') }), ...(q.get('pitch') && { pitch: +q.get('pitch') }) } : ex0); if (!ex) { report[id] = 'unknown'; continue; }
   await fig.setExercise(ex); const r = report[id] = [];
   for (const ph of [0, 0.25, 0.5, 0.75]) {
     fig.t = ph * (ex.period || 4); fig.draw();

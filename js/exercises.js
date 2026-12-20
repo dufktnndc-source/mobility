@@ -11,18 +11,23 @@ const rx = (v, d) => { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.si
 const ROOT = [0, 0.268, 0.963];
 
 const swapName = n => n.endsWith('.L') ? n.slice(0, -2) + '.R' : n.endsWith('.R') ? n.slice(0, -2) + '.L' : n;
-const mirrorKey = k => Object.fromEntries(Object.entries(k).map(([n, v]) => [swapName(n), [-v[0], v[1], v[2]]]));
+const mx = v => v && [-v[0], ...v.slice(1)];
+const mirrorHands = h => h && Object.fromEntries(Object.entries(h).map(([k, x]) => [k === 'L' ? 'R' : 'L', x === 'fist' ? x : { f: mx(x.f), n: mx(x.n) }]));
+const mirrorIK = g => ({ ...g, limb: g.limb.slice(0, -1) + (g.limb.endsWith('L') ? 'R' : 'L'), at: g.at && swapName(g.at), floor: g.floor && swapName(g.floor), off: mx(g.off), pole: mx(g.pole), foot: mx(g.foot) });
+const mirrorKey = k => Object.fromEntries(Object.entries(k).map(([n, v]) =>
+  n === 'ik' ? [n, v.map(mirrorIK)] : n === 'tw' ? [n, Object.fromEntries(Object.entries(v).map(([b, d]) => [swapName(b), -d]))] :
+  n === 'hands' ? [n, mirrorHands(v)] : [swapName(n), mx(v)]));
 export function forSide(ex, side) {
   if (!side || side === ex.side) return ex;
   return {
     ...ex, side,
     keys: ex.keys.map(mirrorKey),
     contacts: ex.contacts?.map(([n, o]) => [swapName(n), o]), anchor: ex.anchor && swapName(ex.anchor),
-    props: ex.props?.map(p => ({ ...p, from: p.from?.map(swapName), to: p.to && swapName(p.to), hands: p.hands?.map(swapName), bone: p.bone && swapName(p.bone), heels: p.heels?.map(swapName) })),
+    props: ex.props?.map(p => ({ ...p, from: p.from?.map(swapName), to: p.to && swapName(p.to), hands: p.hands?.map(swapName), bone: p.bone && swapName(p.bone), heels: p.heels?.map(swapName), under: p.under?.map(swapName), dx: p.dx && -p.dx })),
     yaw: ex.mirrorYaw ? -(ex.yaw ?? 70) : ex.yaw,
     grip: ex.grip?.map(g => g === 'L' ? 'R' : 'L'),
     target: ex.target?.map(t => ({ b: t.b.map(swapName), f: t.f && [-t.f[0], t.f[1], t.f[2]] })),
-    hands: ex.hands && Object.fromEntries(Object.entries(ex.hands).map(([k, h]) => [k === 'L' ? 'R' : 'L', h === 'fist' ? h : { f: [-h.f[0], h.f[1], h.f[2]], n: [-h.n[0], h.n[1], h.n[2]] }]))
+    hands: mirrorHands(ex.hands), ik: ex.ik && ex.ik.map(mirrorIK)
   };
 }
 
@@ -1086,5 +1091,176 @@ Object.assign(EXERCISES, {
     cue: { de: 'Setz dich hin, Hände hinter dir, Füße aufgestellt. Drück die Hüfte hoch, bis der Körper wie ein Tisch ist. Dann wieder absenken.', en: 'Sit with your hands behind you and feet flat. Press your hips up until your body forms a table. Then lower again.' },
     keys: [RT_A, RT_B], period: 4, yaw: 80, hands: { L: hand([0, 0, 1], [0, -1, 0]), R: hand([0, 0, 1], [0, -1, 0]) },
     contacts: [['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'foot.R'
+  })
+});
+
+// ---------- Rest · Runde 5 (Arme, Nacken, Ganzkörper) ----------
+const ON_THIGHS = [{ limb: 'arm.L', at: 'upperleg02.L', f: 0.6, off: [0, 0.6, 0], pole: [0.3, 0, -1] }, { limb: 'arm.R', at: 'upperleg02.R', f: 0.6, off: [0, 0.6, 0], pole: [-0.3, 0, -1] }];
+const TRI = d => ({ ...arm('L', [0.1, 1, -0.1 - 0.1 * d], [-0.15, -0.95, -0.25]),
+  ik: [{ limb: 'arm.R', at: 'lowerarm01.L', f: 0, off: [-0.1, 0.3, 0.3], pole: [-1, 0.2, 0.4] }] });
+
+const WQ = d => ({ ...BASE.quad, root: rx(ROOT, 80 - 15 * d), ...leg('R', [-0.1, -0.95 + 0.1 * d, -0.4 * d], [0, -0.05, -1], [0, -0.55, -0.85]), ...leg('L', [0.1, -0.95 + 0.1 * d, -0.4 * d], [0, -0.05, -1], [0, -0.55, -0.85]),
+  ik: [{ limb: 'arm.L', floor: 'lowerleg01.L', off: [0.6, 5.3], pole: [0, 0, -1] }, { limb: 'arm.R', floor: 'lowerleg01.R', off: [-0.6, 5.3], pole: [0, 0, -1] }] });
+
+const WC_ARMS = { ...arm('L', [0.2, -0.65, 0.73], [-0.08, 0.25, 0.96]), ...arm('R', [-0.2, -0.65, 0.73], [0.08, 0.25, 0.96]) };
+const WCK = (fl, nl) => ({ ...BASE.crossSit, ...WC_ARMS, hands: { L: { f: fl, n: nl }, R: { f: mx(fl), n: mx(nl) } } });
+
+const RFA = d => ({ ...KS_A, root: rx(ROOT, 25 + 10 * d), ...spine([[0, 0.85, 0.5 + 0.15 * d], [0, 0.8, 0.6 + 0.15 * d], [0, 0.75, 0.65 + 0.15 * d], [0, 0.75, 0.65 + 0.15 * d], [0, 0.8, 0.6 + 0.1 * d]], [0, 0.85, 0.5], [0, 0.8, 0.6]),
+  ik: [{ limb: 'arm.L', at: 'lowerleg01.L', f: 0, off: [0.4, 1.2, 4.2 + 0.8 * d], pole: [0.3, -1, 0] }, { limb: 'arm.R', at: 'lowerarm01.L', f: 0.55, off: [0, 0.45, 0], pole: [-1, 0, -0.3] }] });
+
+const FKB = t => ({ ...BASE.crossSit, ...arm('L', [0.12, -0.8, 0.55], [0.12, -0.3, 0.95]), tw: { 'lowerarm01.L': t, 'lowerarm02.L': t },
+  ik: [{ limb: 'arm.R', at: 'upperleg02.R', f: 0.7, off: [0, 0.6, 0], pole: [-0.3, 0, -1] }] });
+
+const NA = d => ({ ...BASE.crossSit, neck01: [0.2 + 0.05 * d, 0.85 - 0.1 * d, 0.5 + 0.1 * d], head: [0.3 + 0.08 * d, 0.6 - 0.15 * d, 0.75 + 0.1 * d], tw: { neck01: 15, head: 20 },
+  ...arm('L', [0.15, -1, 0.1], [0.05, -0.7, 0.7]), ik: [{ limb: 'arm.R', at: 'head', f: 0.7, off: [0.2, 0.2, -0.6], pole: [-1, 0.3, 0.2] }] });
+
+const HT = t => ({ ...BASE.crossSit, tw: { neck01: t * 0.45, head: t * 0.55 }, ik: ON_THIGHS });
+
+const SSR = d => ({ ...spine([[-0.03 * d, 1, 0], [-0.1 * d, 1, 0], [-0.2 * d, 1, 0], [-0.3 * d, 1, 0], [-0.38 * d, 1, 0]], [-0.4 * d, 1, 0.05], [-0.38 * d, 1, 0.1]),
+  ...leg('R', [-0.06 - 0.05 * d, -1, 0], [-0.06 - 0.05 * d, -1, 0], [0, -0.25, 1]), ...leg('L', [0.08 - 0.05 * d, -1, 0], [0.08 - 0.05 * d, -1, 0], [0, -0.25, 1]),
+  ik: [{ limb: 'arm.L', at: 'head', f: 1, off: [-2.2 * d, 4.2 - 0.6 * d, 0.2], pole: [1, 0, 0] }, { limb: 'arm.R', at: 'head', f: 1, off: [-2.2 * d - 0.15, 4.2 - 0.6 * d, 0.2], pole: [-1, 0, 0] }] });
+
+const TRG = d => ({ ...spine([[0.6, 0.8, 0], [0.75, 0.66, 0], [0.82 + 0.05 * d, 0.55 - 0.05 * d, 0.02], [0.85, 0.5 - 0.05 * d, 0.03], [0.85, 0.5, 0.04]], [0.85, 0.5, 0.15], [0.8, 0.45, 0.4]),
+  ...leg('L', [0.5, -0.87, 0], [0.5, -0.87, 0], [1, -0.2, 0.1]), ...leg('R', [-0.5, -0.87, 0], [-0.5, -0.87, 0], [0.1, -0.25, 1]),
+  ...arm('R', [0.03, 1, 0.02], [0.02, 1, 0.02]), ...arm('L', [0, -1, 0.05], [0, -1, 0.05]) });
+
+const OHS = d => ({ ...SQ_B, ...leg('R', [-0.5, 0.32, 0.8], [-0.12, -0.8, -0.58], [-0.15, -0.15, 0.97]), ...leg('L', [0.5, 0.32, 0.8], [0.12, -0.8, -0.58], [0.15, -0.15, 0.97]),
+  ...spine([[0, 1, 0.38], [0, 1, 0.3], [0, 1, 0.2], [0, 1, 0.1], [0, 1, 0.02 - 0.04 * d]], [0, 1, 0.08], [0, 1, 0.15]),
+  ...arm('L', [0.42, 0.9, -0.05 - 0.08 * d], [0.42, 0.9, -0.05 - 0.08 * d]), ...arm('R', [-0.42, 0.9, -0.05 - 0.08 * d], [-0.42, 0.9, -0.05 - 0.08 * d]) });
+
+const IW_FOLD = { ...RD(1), ...leg('R', [-0.06, -1, -0.12], [-0.04, -1, 0.05], [0, -0.25, 1]), ...leg('L', [0.06, -1, -0.12], [0.04, -1, 0.05], [0, -0.25, 1]) };
+const PLANK = { root: rx(ROOT, 76), ...spine([[0, 0.24, 0.97], [0, 0.24, 0.97], [0, 0.24, 0.97], [0, 0.24, 0.97], [0, 0.24, 0.97]], [0, 0.24, 0.97], [0, 0.2, 0.98]),
+  ...leg('R', [-0.05, -0.24, -0.97], [-0.03, -0.24, -0.97], [0, -0.85, 0.5]), ...leg('L', [0.05, -0.24, -0.97], [0.03, -0.24, -0.97], [0, -0.85, 0.5]),
+  ...arm('R', [-0.06, -1, 0.02], [-0.06, -1, 0.02]), ...arm('L', [0.06, -1, 0.02], [0.06, -1, 0.02]) };
+
+const SQF_IK = [{ limb: 'arm.L', floor: 'foot.L', off: [0.2, 1.6], pole: [1, 0, 0.3] }, { limb: 'arm.R', floor: 'foot.R', off: [-0.2, 1.6], pole: [-1, 0, 0.3] }];
+const SQF_A = { ...DSR(0.5), ...spine([[0, 1, 0.6], [0, 1, 0.55], [0, 1, 0.45], [0, 1, 0.35], [0, 1, 0.3]], [0, 1, 0.3], [0, 1, 0.35]), ik: SQF_IK };
+const SQF_B = { ...IW_FOLD, ...leg('R', [-0.15, -1, -0.15], [-0.12, -1, 0.08], [-0.15, -0.25, 1]), ...leg('L', [0.15, -1, -0.15], [0.12, -1, 0.08], [0.15, -0.25, 1]), ik: SQF_IK };
+
+const SUN_UP = { ...spine([[0, 1, -0.05], [0, 1, -0.08], [0, 1, -0.1], [0, 1, -0.12], [0, 1, -0.12]], [0, 1, -0.1], [0, 1, -0.05]), ...arm('L', [0.15, 1, -0.05], [0.1, 1, -0.08]), ...arm('R', [-0.15, 1, -0.05], [-0.1, 1, -0.08]) };
+
+const SCO = d => { const r = v => rz(v, -40 * d);
+  return { ...BASE.prone, root: r(PRN(ROOT)), spine05: r([0, 0.02, 1]), ...arm('L', [1, -0.03, 0.05], [1, -0.03, 0.05]), ...arm('R', [-1, -0.03, 0.05], [-1, -0.03, 0.05]),
+    ...leg('R', [-0.06 + 0.4 * d, -0.06 + 0.6 * d, -1 + 0.4 * d], [-0.03 + 0.95 * d, -0.04 + 0.1 * d, -1 + 1.2 * d], [0, -0.5, -0.87]) }; };
+
+const CRB = { ...RT_B, ...arm('R', [0.45, 0.85, -0.25], [0.55, 0.8, -0.2]), tw: { spine03: 18, spine02: 25, spine01: 30, neck01: 25, head: 25 },
+  ik: [RT_B.ik[0]] };
+
+Object.assign(EXERCISES, {
+  'triceps-overhead': p3({
+    areas: ['arms', 'shoulder'], equip: 'none', art: 'static', pos: 'stand', level: 'medium', sided: true, secs: 30,
+    target: [{ b: ['upperarm01.L', 'upperarm02.L'], f: [0, 0, -1] }],
+    name: { de: 'Trizeps über Kopf', en: 'Overhead triceps stretch' },
+    cue: { de: 'Heb den linken Arm, beug den Ellbogen und leg die Hand zwischen die Schulterblätter. Zieh den Ellbogen sanft mit der rechten Hand.', en: 'Raise your left arm, bend the elbow and place the hand between your shoulder blades. Gently pull the elbow with your right hand.' },
+    keys: [TRI(0), TRI(1)], period: 5, yaw: 40, side: 'L', mirrorYaw: true
+  }),
+  'wrists-quad': p3({
+    areas: ['arms'], equip: 'none', art: 'static', pos: 'kneel', level: 'hard', sided: false, secs: 30,
+    target: [{ b: ['lowerarm01.L', 'lowerarm02.L', 'lowerarm01.R', 'lowerarm02.R'], f: [0, -1, 0] }],
+    name: { de: 'Handgelenke im Vierfüßlerstand', en: 'Wrist stretch on all fours' },
+    cue: { de: 'Vierfüßlerstand, Finger zeigen zu den Knien. Schieb den Po langsam nach hinten, bis du die Dehnung spürst.', en: 'On all fours, fingers pointing toward your knees. Slowly shift your hips back until you feel the stretch.' },
+    keys: [WQ(0), WQ(1)], period: 6, yaw: 75, hands: { L: hand([0, 0, -1], [0, -1, 0]), R: hand([0, 0, -1], [0, -1, 0]) },
+    contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5]], anchor: 'lowerleg01.R'
+  }),
+  'wrist-circles': p3({
+    areas: ['arms'], equip: 'none', art: 'dynamic', pos: 'sit', level: 'easy', sided: false, secs: 30,
+    target: [{ b: ['lowerarm02.L', 'lowerarm02.R'] }],
+    name: { de: 'Handgelenkkreisen', en: 'Wrist circles' },
+    cue: { de: 'Setz dich bequem hin, Unterarme vor dir. Kreis die Handgelenke langsam in beide Richtungen.', en: 'Sit comfortably, forearms in front of you. Slowly circle your wrists in both directions.' },
+    keys: [WCK([0, 0.9, 0.4], [-1, 0, 0]), WCK([0.6, 0.25, 0.75], [-0.8, 0, 0.6]), WCK([0, -0.65, 0.75], [-1, 0, 0])], period: 3, yaw: 35,
+    contacts: SIT, anchor: 'root'
+  }),
+  'roll-forearm': p3({
+    areas: ['arms'], equip: 'roller', art: 'dynamic', pos: 'kneel', level: 'medium', sided: true, secs: 30,
+    target: [{ b: ['lowerarm01.L', 'lowerarm02.L'] }],
+    name: { de: 'Unterarm ausrollen', en: 'Foam roll forearm' },
+    cue: { de: 'Knie dich hin und leg den linken Unterarm auf die Rolle. Drück mit der rechten Hand leicht drauf und roll langsam vor und zurück.', en: 'Kneel and rest your left forearm on the roller. Press lightly with your right hand and roll slowly back and forth.' },
+    keys: [RFA(0), RFA(1)], period: 4, yaw: 60, side: 'L', mirrorYaw: true, hands: { L: hand([0, 0, 1], [0, -1, 0]) },
+    contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['foot.R', 0.35], ['foot.L', 0.35]], anchor: 'lowerleg01.R',
+    props: [{ type: 'roller', bone: 'lowerarm01.L', fixAt: 0.25, f: 0.5, gap: 1.05 }]
+  }),
+  'forearm-kb-rotate': p3({
+    areas: ['arms'], equip: 'kettlebell', art: 'dynamic', pos: 'sit', level: 'hard', sided: true, secs: 30,
+    target: [{ b: ['lowerarm01.L', 'lowerarm02.L'] }],
+    name: { de: 'Unterarm drehen mit Kettlebell', en: 'Forearm rotations with kettlebell' },
+    cue: { de: 'Leg den linken Unterarm auf den Oberschenkel, Kettlebell in der Hand. Dreh die Hand langsam nach innen und außen.', en: 'Rest your left forearm on your thigh, kettlebell in hand. Slowly rotate your hand in and out.' },
+    keys: [FKB(-50), FKB(50)], period: 4, yaw: 40, side: 'L', mirrorYaw: true, grip: ['L'], contacts: SIT, anchor: 'root',
+    props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.L'], offset: [0.05, -0.8, 0.45] }]
+  }),
+  'nose-to-armpit': p3({
+    areas: ['neck'], equip: 'none', art: 'static', pos: 'sit', level: 'medium', sided: true, secs: 30,
+    target: [{ b: ['neck01', 'neck02', 'neck03'], f: [-1, 0, -1] }],
+    name: { de: 'Nase zur Achsel', en: 'Nose to armpit' },
+    cue: { de: 'Dreh den Kopf leicht nach links und senk die Nase Richtung Achsel. Die rechte Hand liegt locker am Hinterkopf, ohne zu ziehen.', en: 'Turn your head slightly left and lower your nose toward your armpit. Rest your right hand on the back of your head without pulling.' },
+    keys: [NA(0), NA(1)], period: 5, yaw: 25, side: 'L', mirrorYaw: true, contacts: SIT, anchor: 'root'
+  }),
+  'head-turns': p3({
+    areas: ['neck'], equip: 'none', art: 'dynamic', pos: 'sit', level: 'medium', sided: false, secs: 30,
+    target: [{ b: ['neck01', 'neck02', 'neck03'] }],
+    name: { de: 'Kopf langsam drehen', en: 'Slow head turns' },
+    cue: { de: 'Sitz aufrecht. Dreh den Kopf langsam nach links und rechts, so weit es angenehm ist. Die Schultern bleiben ruhig.', en: 'Sit tall. Slowly turn your head left and right as far as feels good. Keep your shoulders still.' },
+    keys: [HT(55), HT(-55)], period: 5, yaw: 40, contacts: SIT, anchor: 'root'
+  }),
+  'standing-side-reach': p3({
+    areas: ['full', 'back'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: true, secs: 30,
+    target: [{ b: ['spine04', 'spine03', 'spine02', 'shoulder01.L'], f: [1, 0, 0] }],
+    name: { de: 'Seitliche Ganzkörper-Streckung', en: 'Standing side reach' },
+    cue: { de: 'Streck beide Arme über den Kopf und verschränk die Hände. Mach dich lang und neig dich nach rechts.', en: 'Reach both arms overhead and clasp your hands. Grow tall and lean to the right.' },
+    keys: [SSR(0.8), SSR(1)], period: 6, yaw: 8, side: 'L', mirrorYaw: true
+  }),
+  'triangle': p3({
+    areas: ['full', 'hamstrings', 'hip'], equip: 'none', art: 'static', pos: 'stand', level: 'medium', sided: true, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L'], f: [0, 0, -1] }, { b: ['spine04', 'spine03'], f: [-1, 0, 0] }],
+    name: { de: 'Dreieck', en: 'Triangle pose' },
+    cue: { de: 'Breiter Stand, linker Fuß zeigt nach außen. Kipp den Oberkörper über das linke Bein. Linke Hand ans Schienbein, rechter Arm zur Decke.', en: 'Wide stance, left foot turned out. Tip your torso over the left leg. Left hand to your shin, right arm to the ceiling.' },
+    keys: [TRG(0), TRG(1)], period: 6, yaw: 5, side: 'L', mirrorYaw: true, contacts: [['foot.R', 0.75], ['foot.L', 0.75]], anchor: 'foot.R'
+  }),
+  'overhead-squat': p3({
+    areas: ['full', 'hip', 'shoulder'], equip: 'band', art: 'static', pos: 'stand', level: 'hard', sided: false, secs: 30,
+    target: [{ b: ['upperleg01.L', 'upperleg01.R'], f: [0, 0, -1] }, { b: ['shoulder01.L', 'shoulder01.R'] }],
+    name: { de: 'Hocke mit Armen über Kopf', en: 'Overhead squat hold' },
+    cue: { de: 'Halt das Band breit über dem Kopf, Arme lang. Geh in die tiefe Hocke, Brust bleibt aufgerichtet.', en: 'Hold the band wide overhead, arms long. Sink into a deep squat, chest stays lifted.' },
+    keys: [OHS(0), OHS(1)], period: 6, yaw: 35, grip: ['L', 'R'],
+    contacts: [['foot.R', 0.2], ['foot.L', 0.2], ['toe1-1.R', 0.25], ['toe1-1.L', 0.25]], anchor: 'foot.R',
+    props: [{ type: 'band', from: ['metacarpal3.L'], to: 'metacarpal3.R', toF: 1 }]
+  }),
+  'inchworm': p3({
+    areas: ['full', 'hamstrings', 'shoulder'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L', 'upperleg01.R', 'upperleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Raupe', en: 'Inchworm' },
+    cue: { de: 'Aus dem Stand beugst du dich nach vorn und läufst mit den Händen in den Stütz. Dann läufst du mit den Händen wieder zurück.', en: 'From standing, fold forward and walk your hands out to a plank. Then walk them back in.' },
+    keys: [IW_FOLD, DD, PLANK], period: 7, yaw: 90, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['toe1-1.R', 0.25], ['toe1-1.L', 0.25]], anchor: 'toe1-1.R'
+  }),
+  'squat-to-fold': p3({
+    areas: ['full', 'hamstrings', 'hip'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L', 'upperleg01.R', 'upperleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Hocke zur Vorbeuge', en: 'Squat to forward fold' },
+    cue: { de: 'Halt deine Zehen in der tiefen Hocke. Streck langsam die Beine und komm in die Vorbeuge. Dann zurück in die Hocke.', en: 'Hold your toes in a deep squat. Slowly straighten your legs into a forward fold. Then sink back into the squat.' },
+    keys: [SQF_A, SQF_B], period: 5, yaw: 60, hands: { L: FLOOR, R: FLOOR }, contacts: [['foot.R', 0.2], ['foot.L', 0.2], ['toe1-1.R', 0.25], ['toe1-1.L', 0.25]], anchor: 'foot.R'
+  }),
+  'sun-salutation': p3({
+    areas: ['full', 'back', 'hamstrings'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'medium', sided: false, secs: 60,
+    target: [{ b: ['spine05', 'spine04', 'spine03'] }, { b: ['upperleg01.L', 'upperleg01.R'], f: [0, 0, -1] }],
+    name: { de: 'Sonnengruß, einfach', en: 'Simple sun salutation' },
+    cue: { de: 'Arme hoch über den Kopf, dann in die Vorbeuge und weiter in den herabschauenden Hund. Den Weg ruhig wieder zurück.', en: 'Arms up overhead, fold forward, then move into downward dog. Calmly retrace your steps.' },
+    keys: [SUN_UP, IW_FOLD, DD], period: 9, yaw: 90, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['toe1-1.R', 0.25], ['toe1-1.L', 0.25]], anchor: 'toe1-1.R'
+  }),
+  'prone-scorpion': p3({
+    areas: ['full', 'hip', 'back'], equip: 'none', art: 'dynamic', pos: 'lie', level: 'medium', sided: true, secs: 45,
+    target: [{ b: ['pelvis.R', 'upperleg01.R'], f: [0, 0, 1] }, { b: ['spine04', 'spine03'] }],
+    name: { de: 'Skorpion in Bauchlage', en: 'Prone scorpion' },
+    cue: { de: 'Bauchlage, Arme weit zur Seite. Schwing das rechte Bein angewinkelt über den Körper Richtung linke Hand. Die Schultern bleiben unten.', en: 'Lie on your belly, arms wide. Swing your bent right leg over your body toward your left hand. Keep your shoulders down.' },
+    keys: [SCO(0), SCO(1)], period: 5, yaw: 125, pitch: 30, side: 'R', mirrorYaw: true, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['upperarm01.L', 0.5], ['upperarm01.R', 0.5], ['upperleg02.L', 0.6]], anchor: 'root'
+  }),
+  'crab-reach': p3({
+    areas: ['full', 'chest', 'shoulder'], equip: 'none', art: 'dynamic', pos: 'sit', level: 'hard', sided: true, secs: 45,
+    target: [{ b: ['breast.R', 'shoulder01.R', 'pelvis.R'], f: [0, 0, 1] }],
+    name: { de: 'Krabben-Drehung', en: 'Crab reach' },
+    cue: { de: 'Setz dich, Füße aufgestellt, linke Hand hinter dir. Drück die Hüfte hoch und führ den rechten Arm in einem Bogen über den Kopf.', en: 'Sit with your feet flat and left hand behind you. Press your hips up and sweep your right arm overhead.' },
+    keys: [{ ...RS(0), ik: [RS(0).ik[0]], ...arm('R', [-0.15, -0.9, 0.4], [-0.05, -0.6, 0.8]) }, CRB], period: 5, yaw: 80, side: 'R', mirrorYaw: true,
+    hands: { L: hand([0, 0, 1], [0, -1, 0]) }, contacts: [['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'foot.R'
   })
 });

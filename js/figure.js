@@ -155,8 +155,11 @@ export class FigureView {
     const ik = keys[i].ik || ex.ik;
     if (ik) this.solveIK(ik, ex, ex.ikBlend && (keys[i + 1].ik || ex.ik), f);
     for (const side of ex.grip || []) this.fist(side);
-    for (const [side, h] of Object.entries(ex.hands || {})) h === 'fist' ? this.fist(side) : this.flat(side, h.f, h.n);
-    const fists = new Set([...(ex.grip || []), ...Object.entries(ex.hands || {}).filter(([, h]) => h === 'fist').map(([k]) => k)]);
+    const hA = keys[i].hands || ex.hands || {}, hB = keys[i + 1].hands || ex.hands || {}, hands = { ...hA }; // hands may change per key
+    const lerp = (a, b) => a.map((x, j) => x + (b[j] - x) * f);
+    for (const s of Object.keys(hands)) if (hA[s] !== 'fist' && hB[s] && hB[s] !== 'fist') hands[s] = { f: lerp(hA[s].f, hB[s].f), n: lerp(hA[s].n, hB[s].n) };
+    for (const [side, h] of Object.entries(hands)) h === 'fist' ? this.fist(side) : this.flat(side, h.f, h.n);
+    const fists = new Set([...(ex.grip || []), ...Object.entries(hands).filter(([, h]) => h === 'fist').map(([k]) => k)]);
     for (const side of ['L', 'R']) if (!fists.has(side)) this.mitten(side);
     // ground contact: lowest of feet / knees touches the floor, anchor foot stays put
     const p = new THREE.Vector3(); let low = Infinity;
