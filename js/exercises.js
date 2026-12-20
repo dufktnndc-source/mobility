@@ -1102,7 +1102,7 @@ const TRI = d => ({ ...arm('L', [0.1, 1, -0.1 - 0.1 * d], [-0.15, -0.95, -0.25])
 const WQ = d => ({ ...BASE.quad, root: rx(ROOT, 80 - 15 * d), ...leg('R', [-0.1, -0.95 + 0.1 * d, -0.4 * d], [0, -0.05, -1], [0, -0.55, -0.85]), ...leg('L', [0.1, -0.95 + 0.1 * d, -0.4 * d], [0, -0.05, -1], [0, -0.55, -0.85]),
   ik: [{ limb: 'arm.L', floor: 'lowerleg01.L', off: [0.6, 5.3], pole: [0, 0, -1] }, { limb: 'arm.R', floor: 'lowerleg01.R', off: [-0.6, 5.3], pole: [0, 0, -1] }] });
 
-const WC_ARMS = { ...arm('L', [0.2, -0.65, 0.73], [-0.08, 0.25, 0.96]), ...arm('R', [-0.2, -0.65, 0.73], [0.08, 0.25, 0.96]) };
+const WC_ARMS = { ...arm('L', [0.22, -0.7, 0.68], [0.03, 0.15, 0.99]), ...arm('R', [-0.22, -0.7, 0.68], [-0.03, 0.15, 0.99]) };
 const WCK = (fl, nl) => ({ ...BASE.crossSit, ...WC_ARMS, hands: { L: { f: fl, n: nl }, R: { f: mx(fl), n: mx(nl) } } });
 
 const RFA = d => ({ ...KS_A, root: rx(ROOT, 25 + 10 * d), ...spine([[0, 0.85, 0.5 + 0.15 * d], [0, 0.8, 0.6 + 0.15 * d], [0, 0.75, 0.65 + 0.15 * d], [0, 0.75, 0.65 + 0.15 * d], [0, 0.8, 0.6 + 0.1 * d]], [0, 0.85, 0.5], [0, 0.8, 0.6]),
@@ -1167,7 +1167,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['lowerarm02.L', 'lowerarm02.R'] }],
     name: { de: 'Handgelenkkreisen', en: 'Wrist circles' },
     cue: { de: 'Setz dich bequem hin, Unterarme vor dir. Kreis die Handgelenke langsam in beide Richtungen.', en: 'Sit comfortably, forearms in front of you. Slowly circle your wrists in both directions.' },
-    keys: [WCK([0, 0.9, 0.4], [-1, 0, 0]), WCK([0.6, 0.25, 0.75], [-0.8, 0, 0.6]), WCK([0, -0.65, 0.75], [-1, 0, 0])], period: 3, yaw: 35,
+    keys: [WCK([0, 0.7, 0.7], [-1, 0, 0]), WCK([0.6, 0.1, 0.8], [-0.8, 0, 0.6]), WCK([0, -0.6, 0.8], [-1, 0, 0])], period: 3, yaw: 70, pitch: 10,
     contacts: SIT, anchor: 'root'
   }),
   'roll-forearm': p3({
