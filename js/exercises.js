@@ -758,7 +758,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['shoulder01.L', 'shoulder01.R'], f: [0, 0, -1] }],
     name: { de: 'Außenrotation mit Band', en: 'Band external rotation' },
     cue: { de: 'Ellbogen an den Körper, Unterarme nach vorn. Zieh das Band auseinander, indem du die Unterarme nach außen drehst.', en: 'Elbows at your sides, forearms forward. Pull the band apart by rotating your forearms outward.' },
-    keys: [ER(0), ER(1)], period: 3, yaw: 40, grip: ['L', 'R'],
+    keys: [ER(0), ER(1)], period: 4, yaw: 40, grip: ['L', 'R'],
     props: [{ type: 'band', from: ['metacarpal3.L'], to: 'metacarpal3.R', toF: 1 }]
   }),
   'band-pass-through': p3({
@@ -1081,7 +1081,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['breast.L', 'breast.R', 'shoulder01.L', 'shoulder01.R'] }],
     name: { de: 'Band auseinanderziehen', en: 'Band pull-aparts' },
     cue: { de: 'Arme lang vor dir auf Schulterhöhe. Zieh das Band weit auseinander, bis es die Brust berührt. Langsam zurück.', en: 'Arms long in front at shoulder height. Pull the band wide until it touches your chest. Slowly return.' },
-    keys: [BPA(0), BPA(1)], period: 3, yaw: 30, grip: ['L', 'R'],
+    keys: [BPA(0), BPA(1)], period: 4, yaw: 30, grip: ['L', 'R'],
     props: [{ type: 'band', from: ['metacarpal3.L'], to: 'metacarpal3.R', toF: 1 }]
   }),
   'reverse-table': p3({
