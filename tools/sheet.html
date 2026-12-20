@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sheet</title>
+<style>body{margin:0;background:#0F1B33;color:#9AA6BF;font:11px sans-serif;display:flex;flex-wrap:wrap}figure{margin:0;position:relative}figcaption{position:absolute;left:4px;top:2px}#s{width:var(--w,240px);height:var(--w,240px);position:absolute;left:-999px}</style></head><body><div id="s"></div>
+<script type="module">
+document.body.style.setProperty('--w', (new URLSearchParams(location.search).get('w') || 240) + 'px');
+// Contact sheet + automatic checks for a set of exercises: tools/sheet.html?ids=a,b&ph=0,0.5
+// Checks: body below the floor (sink) and listed contacts floating above it (float), in dm.
+import { FigureView } from '../js/figure.js';
+import { EXERCISES } from '../js/exercises.js';
+import * as THREE from '../vendor/three.module.min.js';
+const q = new URLSearchParams(location.search), ids = q.get('ids') ? q.get('ids').split(',') : Object.keys(EXERCISES), phs = (q.get('ph') || '0,0.5').split(',').map(Number);
+const fig = new FigureView(document.getElementById('s'), { dataUrl: '../figure/figure.json' }), report = {};
+for (const id of ids) {
+  const ex0 = EXERCISES[id], ex = ex0 && (q.get('yaw') ? { ...ex0, yaw: +q.get('yaw') } : ex0); if (!ex) { report[id] = 'unknown'; continue; }
+  await fig.setExercise(ex); const r = report[id] = [];
+  for (const ph of [0, 0.25, 0.5, 0.75]) {
+    fig.t = ph * (ex.period || 4); fig.draw();
+    const box = new THREE.Box3().setFromObject(fig.mesh, true);
+    if (box.min.y < -0.6) r.push(`${ph}: sinkt ${(-box.min.y).toFixed(1)} in den Boden`);
+    for (const [n, off] of ex.contacts || [['foot.R', 0.75], ['foot.L', 0.75]]) { const y = fig.byName[n].getWorldPosition(new THREE.Vector3()).y - off; if (/wrist|foot|toe/.test(n) && y > 0.6) r.push(`${ph}: ${n} schwebt ${y.toFixed(1)}`); }
+    if (phs.includes(ph)) { const f = document.createElement('figure'), im = new Image(); im.src = fig.r.domElement.toDataURL(); im.width = +(q.get('w') || 240); f.append(im); f.insertAdjacentHTML('beforeend', `<figcaption>${id} ${ph}</figcaption>`); document.body.append(f); }
+  }
+}
+window.report = report;
+</script></body></html>

@@ -152,6 +152,8 @@ export class FigureView {
       if (tw) this.twist(n, tw);
     }
     this.mesh.updateMatrixWorld(true);
+    const ik = keys[i].ik || ex.ik;
+    if (ik) this.solveIK(ik, ex);
     for (const side of ex.grip || []) this.fist(side);
     for (const [side, h] of Object.entries(ex.hands || {})) h === 'fist' ? this.fist(side) : this.flat(side, h.f, h.n);
     const fists = new Set([...(ex.grip || []), ...Object.entries(ex.hands || {}).filter(([, h]) => h === 'fist').map(([k]) => k)]);
@@ -161,7 +163,7 @@ export class FigureView {
     for (const [n, off] of ex.contacts || [['foot.R', 0.75], ['foot.L', 0.75]]) { this.byName[n].getWorldPosition(p); low = Math.min(low, p.y - off); }
     this.byName[ex.anchor || 'foot.R'].getWorldPosition(p);
     if (this.z0 === undefined) this.z0 = p.z;
-    this.mesh.position.set(0, -low, this.z0 - p.z); this.mesh.updateMatrixWorld(true);
+    this.mesh.position.set(0, -low + (this.lift || 0), this.z0 - p.z); this.mesh.updateMatrixWorld(true);
     this.updateProps(ph);
   }
 
@@ -170,6 +172,32 @@ export class FigureView {
     const q = new THREE.Quaternion().setFromAxisAngle(ax, deg(degs)), wq = new THREE.Quaternion(), pq = new THREE.Quaternion();
     b.getWorldQuaternion(wq); b.parent.getWorldQuaternion(pq);
     b.quaternion.copy(pq.invert().multiply(q.multiply(wq))); b.updateMatrixWorld(true);
+  }
+
+  // Two-bone IK. Each goal: { limb: 'arm.L'|'leg.R'|..., at: bone, f, off: [x,y,z] } places the wrist/ankle at a point
+  // on another bone, or { limb, floor: bone, off: [dx, dz] } puts it on the floor beside a bone. pole: optional bend direction.
+  solveIK(goals, ex) {
+    const V = () => new THREE.Vector3(), P = (n, t) => (t ? this.tails[n] : this.byName[n]).getWorldPosition(V());
+    const ends = new Set(goals.map(g => g.limb[0] === 'a' ? 'wrist.' + g.limb.slice(-1) : 'foot.' + g.limb.slice(-1)));
+    let low = Infinity;
+    for (const [n, off] of ex.contacts || [['foot.R', 0.75], ['foot.L', 0.75]]) if (!ends.has(n)) low = Math.min(low, P(n).y - off);
+    for (const g of goals) {
+      const s = g.limb.slice(-1), arm = g.limb[0] === 'a';
+      const B = arm ? ['upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02'] : ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02'];
+      const [u1, u2, l1, l2] = B.map(b => b + '.' + s);
+      let T;
+      if (g.floor) { const q = P(g.floor); T = new THREE.Vector3(q.x + (g.off?.[0] || 0), (low === Infinity ? q.y : low) + (arm ? 0.25 : 0.75), q.z + (g.off?.[1] || 0)); }
+      else T = this.pt(g.at, g.f ?? 0).add(new THREE.Vector3(...(g.off || [0, 0, 0])));
+      const S = P(u1), M = P(l1), E = P(l2, 1), a = M.distanceTo(S), b = E.distanceTo(M);
+      const d = T.clone().sub(S), dl = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, d.length())), u = d.normalize();
+      const x = (a * a - b * b + dl * dl) / (2 * dl), r = Math.sqrt(Math.max(0, a * a - x * x));
+      const pole = g.pole ? new THREE.Vector3(...g.pole) : M.clone().sub(S);
+      const pp = pole.sub(u.clone().multiplyScalar(pole.dot(u))); if (pp.lengthSq() < 1e-6) pp.set(0, 1, 0); pp.normalize();
+      const K = S.clone().addScaledVector(u, x).addScaledVector(pp, r), dU = K.clone().sub(S).normalize(), dL = S.clone().addScaledVector(u, dl).sub(K).normalize();
+      for (const n of [u1, u2]) this.aim(n, dU.toArray());
+      for (const n of [l1, l2]) this.aim(n, dL.toArray());
+      if (g.foot) this.aim('foot.' + s, g.foot);
+    }
   }
 
   // simplified hand: fingers straight and closed, thumb along the index finger (fewer odd shapes)
@@ -240,6 +268,7 @@ export class FigureView {
         g.add(body, handle, l, r); this.props.add(g);
       }
       if (pr.type === 'roller') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.6, 28), this.black); m.rotation.z = Math.PI / 2; m.userData = { ...pr }; this.props.add(m); }
+      if (pr.type === 'wall') { const m = new THREE.Mesh(new THREE.BoxGeometry(7, 22, 0.4), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'post') { const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 22, 1.1), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'block') { const m = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.45, 1.5), this.black); m.userData = pr; this.props.add(m); }
     }
@@ -264,7 +293,7 @@ export class FigureView {
         const a = this.pt(pr.hands[0], 1), b = this.pt(pr.hands[1], 1);
         m.position.copy(a.add(b).multiplyScalar(0.5)).add(new THREE.Vector3(...(pr.offset || [0, -0.9, 0.2])));
       }
-      if ((pr.type === 'roller' || pr.type === 'post') && m.userData.fixed) m.position.copy(m.userData.fixed);
+      if ((pr.type === 'roller' || pr.type === 'post' || pr.type === 'wall') && m.userData.fixed) m.position.copy(m.userData.fixed);
       else if (pr.type === 'roller') {
         const s = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI), f = pr.along ? pr.along[0] + (pr.along[1] - pr.along[0]) * s : pr.f;
         m.position.copy(this.pt(pr.bone, f)).add(new THREE.Vector3(0, -(pr.gap ?? 1.4), 0));
@@ -284,6 +313,11 @@ export class FigureView {
     const yaw = deg(this.ex.yaw ?? 70), fov = deg(this.cam.fov);
     const needH = sz.y * 1.04, needW = Math.max(sz.z, sz.x) * 1.04;
     const dist = Math.max(needH / 2 / Math.tan(fov / 2), needW / 2 / (Math.tan(fov / 2) * this.cam.aspect)) + Math.max(sz.x, sz.z) / 4;
+    if (this.ex.pitch) { // look down from above at this angle (degrees), framing the floor-plan footprint
+      const pt = deg(this.ex.pitch), ext = Math.max(sz.x, sz.z, sz.y) * 1.08;
+      const dd = Math.max(ext / 2 / Math.tan(fov / 2), ext / 2 / (Math.tan(fov / 2) * this.cam.aspect)) + sz.y / 2;
+      this.cam.position.set(c.x + Math.sin(yaw) * Math.cos(pt) * dd, c.y + Math.sin(pt) * dd, c.z + Math.cos(yaw) * Math.cos(pt) * dd); this.cam.lookAt(c); return;
+    }
     const up = this.ex.camUp ?? 1; this.cam.position.set(c.x + Math.sin(yaw) * dist, c.y + up, c.z + Math.cos(yaw) * dist); this.cam.lookAt(c);
   }
 
@@ -309,14 +343,16 @@ export class FigureView {
   async setExercise(ex) {
     await this.ready;
     this.setHighlight(ex.target);
-    this.ex = ex; this.t = 0; this.z0 = undefined; this.buildProps();
+    this.ex = ex; this.t = 0; this.z0 = undefined; this.lift = 0; this.buildProps();
     // a roller that stays put while the body rolls over it: place it under the bone once
     for (const m of this.props.children) if (m.userData.type === 'roller' && m.userData.fixAt !== undefined) {
       this.pose(m.userData.fixAt); m.userData.fixed = this.pt(m.userData.bone, m.userData.f).add(new THREE.Vector3(0, -m.userData.gap, 0));
     }
-    for (const m of this.props.children) if (m.userData.type === 'post') {
+    for (const m of this.props.children) if (m.userData.type === 'post' || m.userData.type === 'wall') {
       this.pose(0); const p = this.pt(m.userData.bone, m.userData.f); m.userData.fixed = new THREE.Vector3(p.x + (m.userData.dx || 0), 11, p.z + (m.userData.dz || 0));
     }
+    this.lift = 0; // autoGround: lift the body if any part sinks below the floor
+    if (ex.autoGround) { let m = 0; for (const ph of [0, 0.25, 0.5, 0.75]) { this.pose(ph); m = Math.min(m, new THREE.Box3().setFromObject(this.mesh, true).min.y); } this.lift = m < -0.1 ? -m : 0; }
     this.frame(); this.draw();
   }
 
