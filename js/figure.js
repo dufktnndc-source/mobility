@@ -263,7 +263,7 @@ export class FigureView {
   buildProps() {
     for (const g of [this.props, this.bands]) while (g.children.length) g.children.pop().traverse(o => o.geometry?.dispose());
     for (const pr of this.ex.props || []) {
-      if (pr.type === 'band') for (let k = 0; k < 2; k++) this.bands.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), this.white));
+      if (pr.type === 'band') for (let k = 0; k < (pr.from?.length || 2); k++) this.bands.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), this.white));
       if (pr.type === 'kettlebell') {
         const g = new THREE.Group(); g.userData = pr;
         const body = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), this.black); body.scale.y = 0.95;
