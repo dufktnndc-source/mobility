@@ -654,3 +654,136 @@ Object.assign(EXERCISES, {
     props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.R'], offset: [0, -1.15, 0.1] }]
   })
 });
+
+// ---------- Rest · Runde 2 (Schulter) ----------
+const SLP = d => ({ ...SL, ...arm('L', [1, -0.06, 0.02], [0, 1 - 0.55 * d, 0.85 * d]),
+  ik: [{ limb: 'arm.R', at: 'lowerarm02.L', f: 0.75, off: [0, 0.45, 0], pole: [0.3, 1, 0.3] }] });
+
+const PUP = d => ({ ...BASE.quad, root: rx(ROOT, 95), ...leg('R', [-0.1, -1, 0.05], [0, -0.05, -1], [0, -0.55, -0.85]), ...leg('L', [0.1, -1, 0.05], [0, -0.05, -1], [0, -0.55, -0.85]),
+  ...spine([[0, -0.25 - 0.05 * d, 1], [0, -0.45 - 0.05 * d, 1], [0, -0.6 - 0.05 * d, 1], [0, -0.55, 1], [0, -0.35, 1]], [0, -0.15, 1], [0, 0, 1]),
+  ...arm('L', [0.12, 0.05, 1], [0.1, -0.05, 1]), ...arm('R', [-0.12, 0.05, 1], [-0.1, -0.05, 1]) });
+
+const BB = d => ({ ...spine([[0, 1, -0.04], [0, 1, -0.06], [0, 1, -0.08], [0, 1, -0.06], [0, 1, -0.02]], [0, 1, 0.08], [0, 1, 0.12]),
+  ...arm('L', [0.2, -0.85 + 0.25 * d, -0.5 - 0.25 * d], [0.2, -0.85 + 0.25 * d, -0.5 - 0.25 * d]), ...arm('R', [-0.2, -0.85 + 0.25 * d, -0.5 - 0.25 * d], [-0.2, -0.85 + 0.25 * d, -0.5 - 0.25 * d]) });
+
+const SIT_K = { ...leg('R', [-0.12, 0.45, 0.89], [-0.04, -0.95, 0.3], [0, -0.15, 1]), ...leg('L', [0.12, 0.45, 0.89], [0.04, -0.95, 0.3], [0, -0.15, 1]) };
+const RS = d => ({ ...SIT_K, ...spine([[0, 1, -0.25 + 0.15 * d], [0, 1, -0.2 + 0.15 * d], [0, 1, -0.12 + 0.12 * d], [0, 1, -0.05 + 0.1 * d], [0, 1, 0]], [0, 1, 0.1], [0, 1, 0.15]),
+  ik: [{ limb: 'arm.L', floor: 'root', off: [1.3, -3.1 - 0.5 * d], pole: [0.2, 0, -1] }, { limb: 'arm.R', floor: 'root', off: [-1.3, -3.1 - 0.5 * d], pole: [-0.2, 0, -1] }] });
+
+const CF = d => ({ ...RD(0.9 + 0.1 * d), ...leg('R', [-0.15, -1, -0.15], [-0.15, -1, 0], [0, -0.25, 1]), ...leg('L', [0.15, -1, -0.15], [0.15, -1, 0], [0, -0.25, 1]),
+  ...arm('L', [-0.22, 0.85 + 0.1 * d, 0.45 - 0.1 * d], [-0.22, 0.85 + 0.1 * d, 0.45 - 0.1 * d]), ...arm('R', [0.22, 0.85 + 0.1 * d, 0.45 - 0.1 * d], [0.22, 0.85 + 0.1 * d, 0.45 - 0.1 * d]) });
+
+const WS = d => ({ ...leg('R', [-0.08, -1, 0.12], [-0.06, -1, 0.05], [0, -0.25, 1]), ...leg('L', [0.08, -1, 0.12], [0.06, -1, 0.05], [0, -0.25, 1]),
+  ...arm('L', [1 - 0.45 * d, 0.05 + 0.8 * d, -0.12], [0.05 + 0.4 * d, 1, -0.12]), ...arm('R', [-1 + 0.45 * d, 0.05 + 0.8 * d, -0.12], [-0.05 - 0.4 * d, 1, -0.12]) });
+
+const FA = d => ({ ...BASE.supine, ...HOOK, ...arm('L', [1 - 0.4 * d, -0.03, 0.1 - 0.9 * d], [0.05 + 0.4 * d, -0.03, -1]), ...arm('R', [-1 + 0.4 * d, -0.03, 0.1 - 0.9 * d], [-0.05 - 0.4 * d, -0.03, -1]) });
+
+const ER = d => ({ ...arm('L', [0.15, -1, 0.05], [0.15 + 0.75 * d, -0.02, 1 - 0.45 * d]), ...arm('R', [-0.15, -1, 0.05], [-0.15 - 0.75 * d, -0.02, 1 - 0.45 * d]) });
+
+const PTH = v => ({ ...arm('L', [0.5, v[0], v[1]], [0.5, v[0], v[1]]), ...arm('R', [-0.5, v[0], v[1]], [-0.5, v[0], v[1]]) });
+
+const CAR = v => ({ ...arm('L', v, v), ...arm('R', [-0.15, -1, 0.05], [-0.1, -1, 0.1]) });
+
+const SPU = d => ({ root: rx(ROOT, 55), ...spine([[0, 0.57, 0.82], [0, 0.57, 0.82], [0, 0.55 + 0.12 * d, 0.82], [0, 0.5 + 0.2 * d, 0.82], [0, 0.48 + 0.15 * d, 0.82]], [0, 0.55, 0.83], [0, 0.55, 0.83]),
+  ...leg('R', [-0.06, -0.57, -0.82], [0, -0.05, -1], [0, -0.1, -1]), ...leg('L', [0.06, -0.57, -0.82], [0, -0.05, -1], [0, -0.1, -1]),
+  ik: [{ limb: 'arm.L', floor: 'upperarm01.L', off: [0.15, 0.2], pole: [0, 0, -1] }, { limb: 'arm.R', floor: 'upperarm01.R', off: [-0.15, 0.2], pole: [0, 0, -1] }] });
+
+const SW = v => ({ ...BASE.prone, ...spine([[0, 0.05, 1], [0, 0.08, 1], [0, 0.12, 1], [0, 0.15, 1], [0, 0.18, 1]], [0, 0.15, 1], [0, 0.1, 1]),
+  ...arm('L', [v[0], 0.15, v[1]], [v[0], 0.18, v[1]]), ...arm('R', [-v[0], 0.15, v[1]], [-v[0], 0.18, v[1]]) });
+
+Object.assign(EXERCISES, {
+  'sleeper': p2({
+    areas: ['shoulder'], equip: 'none', art: 'static', pos: 'lie', level: 'medium', sided: true, secs: 45,
+    target: [{ b: ['shoulder01.L', 'upperarm01.L'], f: [0, 0, -1] }],
+    name: { de: 'Schläfer-Dehnung', en: 'Sleeper stretch' },
+    cue: { de: 'Leg dich auf die linke Seite, Oberarm vor dir, Ellbogen 90 Grad. Drück den Unterarm mit der anderen Hand sanft Richtung Boden.', en: 'Lie on your left side, upper arm in front, elbow at 90 degrees. Gently press the forearm toward the floor with your other hand.' },
+    keys: [SLP(0.75), SLP(1)], period: 6, yaw: 90, pitch: 20, side: 'L', mirrorYaw: true,
+    contacts: [['lowerleg01.L', 0.5], ['upperarm01.L', 0.2], ['upperleg01.L', 0.3]], anchor: 'root'
+  }),
+  'puppy': p2({
+    areas: ['shoulder', 'back'], equip: 'none', art: 'static', pos: 'kneel', level: 'medium', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'upperarm01.L', 'upperarm01.R'], f: [0, -1, 0] }],
+    name: { de: 'Welpenhaltung', en: 'Puppy pose' },
+    cue: { de: 'Hüfte bleibt über den Knien. Wandere mit den Händen nach vorn und lass die Brust Richtung Boden sinken.', en: 'Keep your hips over your knees. Walk your hands forward and let your chest sink toward the floor.' },
+    keys: [PUP(0), PUP(1)], period: 6, yaw: 80, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['lowerarm02.L', 0.9], ['lowerarm02.R', 0.9]], anchor: 'lowerleg01.R'
+  }),
+  'band-behind-back': p2({
+    areas: ['shoulder', 'chest'], equip: 'band', art: 'static', pos: 'stand', level: 'medium', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'breast.L', 'breast.R'], f: [0, 0, 1] }],
+    name: { de: 'Band hinter dem Rücken', en: 'Band behind the back' },
+    cue: { de: 'Halt das Band hinter dem Rücken, Arme lang. Heb die Arme langsam nach hinten oben. Brust bleibt offen.', en: 'Hold the band behind your back, arms long. Slowly lift your arms back and up. Keep your chest open.' },
+    keys: [BB(0.6), BB(1)], period: 6, yaw: 70, grip: ['L', 'R'],
+    props: [{ type: 'band', from: ['metacarpal3.L'], to: 'metacarpal3.R', toF: 1 }]
+  }),
+  'seated-reverse': p2({
+    areas: ['shoulder', 'chest'], equip: 'none', art: 'static', pos: 'sit', level: 'medium', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'breast.L', 'breast.R'], f: [0, 0, 1] }],
+    name: { de: 'Rückwärts-Stütz im Sitzen', en: 'Seated reverse shoulder stretch' },
+    cue: { de: 'Setz dich hin, Füße aufgestellt. Hände hinter dir auf den Boden, Finger zeigen nach hinten. Rutsch mit dem Po langsam nach vorn.', en: 'Sit with your feet flat. Hands on the floor behind you, fingers pointing back. Slowly slide your seat forward.' },
+    keys: [RS(0), RS(1)], period: 6, yaw: 75, hands: { L: hand([0, 0, -1], [0, -1, 0]), R: hand([0, 0, -1], [0, -1, 0]) },
+    contacts: [...SIT, ['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'root'
+  }),
+  'clasped-fold': p2({
+    areas: ['shoulder', 'hamstrings'], equip: 'none', art: 'static', pos: 'stand', level: 'hard', sided: false, secs: 30,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'breast.L', 'breast.R'], f: [0, 0, 1] }],
+    name: { de: 'Vorbeuge mit gefalteten Händen', en: 'Forward fold with clasped hands' },
+    cue: { de: 'Verschränk die Hände hinter dem Rücken. Beug dich nach vorn und lass die Arme Richtung Kopf sinken. Knie dürfen weich sein.', en: 'Clasp your hands behind your back. Fold forward and let your arms fall toward your head. Soft knees are fine.' },
+    keys: [CF(0), CF(1)], period: 6, yaw: 90, grip: ['L', 'R']
+  }),
+  'wall-slides': p2({
+    areas: ['shoulder'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'upperarm01.L', 'upperarm01.R'] }],
+    name: { de: 'Arme an der Wand hochgleiten', en: 'Wall slides' },
+    cue: { de: 'Rücken an die Wand, Arme wie ein W. Schieb die Arme langsam nach oben, ohne dass sie die Wand verlassen.', en: 'Back against the wall, arms in a W. Slowly slide your arms up while keeping them on the wall.' },
+    keys: [WS(0), WS(1)], period: 4, yaw: 25, hands: { L: hand([0, 1, 0], [0, 0, 1]), R: hand([0, 1, 0], [0, 0, 1]) },
+    props: [{ type: 'wall', bone: 'spine03', f: 0, dz: -1.35 }]
+  }),
+  'floor-angels': p2({
+    areas: ['shoulder', 'chest'], equip: 'none', art: 'dynamic', pos: 'lie', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'breast.L', 'breast.R'] }],
+    name: { de: 'Engel am Boden', en: 'Floor angels' },
+    cue: { de: 'Leg dich auf den Rücken, Füße aufgestellt. Arme wie ein W am Boden. Schieb sie langsam nach oben und wieder zurück.', en: 'Lie on your back, feet flat. Arms in a W on the floor. Slowly slide them up and back down.' },
+    keys: [FA(0), FA(1)], period: 4, yaw: 0, pitch: 75, hands: { L: hand([0, 0, -1], [0, 1, 0]), R: hand([0, 0, -1], [0, 1, 0]) },
+    contacts: [...LIE, ['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'root'
+  }),
+  'band-external-rotation': p2({
+    areas: ['shoulder'], equip: 'band', art: 'dynamic', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R'], f: [0, 0, -1] }],
+    name: { de: 'Außenrotation mit Band', en: 'Band external rotation' },
+    cue: { de: 'Ellbogen an den Körper, Unterarme nach vorn. Zieh das Band auseinander, indem du die Unterarme nach außen drehst.', en: 'Elbows at your sides, forearms forward. Pull the band apart by rotating your forearms outward.' },
+    keys: [ER(0), ER(1)], period: 3, yaw: 40, grip: ['L', 'R'],
+    props: [{ type: 'band', from: ['metacarpal3.L'], to: 'metacarpal3.R', toF: 1 }]
+  }),
+  'band-pass-through': p2({
+    areas: ['shoulder', 'chest'], equip: 'band', art: 'dynamic', pos: 'stand', level: 'medium', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'breast.L', 'breast.R'] }],
+    name: { de: 'Band-Durchzug über Kopf', en: 'Band pass-through' },
+    cue: { de: 'Halt das Band breit vor dir. Führ es mit langen Armen über den Kopf nach hinten und wieder zurück.', en: 'Hold the band wide in front of you. Take it overhead and behind you with long arms, then back.' },
+    keys: [PTH([-0.75, 0.45]), PTH([0.88, 0.05]), PTH([-0.55, -0.68])], period: 5, yaw: 70, grip: ['L', 'R'],
+    props: [{ type: 'band', from: ['metacarpal3.L'], to: 'metacarpal3.R', toF: 1 }]
+  }),
+  'shoulder-cars': p2({
+    areas: ['shoulder'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'medium', sided: true, secs: 45,
+    target: [{ b: ['shoulder01.L', 'upperarm01.L'] }],
+    name: { de: 'Kontrollierte Schulterkreise', en: 'Shoulder CARs' },
+    cue: { de: 'Mach mit dem gestreckten linken Arm einen großen, langsamen Kreis. Der Oberkörper bleibt ruhig.', en: 'Draw a big, slow circle with your straight left arm. Keep your torso still.' },
+    keys: [CAR([0.1, -0.55, 0.83]), CAR([0.15, 1, 0.1]), CAR([0.25, -0.35, -0.9])], period: 6, yaw: 75, side: 'L', mirrorYaw: true
+  }),
+  'scap-pushup': p2({
+    areas: ['shoulder', 'back'], equip: 'none', art: 'dynamic', pos: 'kneel', level: 'medium', sided: false, secs: 30,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'spine01'] }],
+    name: { de: 'Schulterblatt-Liegestütz', en: 'Scapular push-ups' },
+    cue: { de: 'Stütz dich auf Hände und Knie, Arme gestreckt. Lass die Brust zwischen den Schultern sinken und drück dich wieder raus.', en: 'Support yourself on hands and knees, arms straight. Let your chest sink between your shoulders, then push back up.' },
+    keys: [SPU(0), SPU(1)], period: 3, yaw: 85, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['lowerleg01.R', 0.3], ['lowerleg01.L', 0.3]], anchor: 'lowerleg01.R'
+  }),
+  'prone-swimmer': p2({
+    areas: ['shoulder', 'back'], equip: 'none', art: 'dynamic', pos: 'lie', level: 'hard', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'spine02', 'spine01'] }],
+    name: { de: 'Schwimmer in Bauchlage', en: 'Prone swimmers' },
+    cue: { de: 'Leg dich auf den Bauch, Stirn knapp über dem Boden. Führ die Arme in einem großen Bogen von vorn nach hinten zum Po.', en: 'Lie on your belly, forehead just above the floor. Sweep your arms in a big arc from overhead back to your hips.' },
+    keys: [SW([0.35, 0.94]), SW([1, 0.05]), SW([0.3, -0.95])], period: 6, yaw: 90, pitch: 20,
+    contacts: [['upperleg02.R', 0.7], ['upperleg02.L', 0.7], ['spine04', 0.5]], anchor: 'root'
+  })
+});
