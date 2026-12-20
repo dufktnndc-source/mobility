@@ -153,7 +153,7 @@ export class FigureView {
     }
     this.mesh.updateMatrixWorld(true);
     const ik = keys[i].ik || ex.ik;
-    if (ik) this.solveIK(ik, ex);
+    if (ik) this.solveIK(ik, ex, ex.ikBlend && (keys[i + 1].ik || ex.ik), f);
     for (const side of ex.grip || []) this.fist(side);
     for (const [side, h] of Object.entries(ex.hands || {})) h === 'fist' ? this.fist(side) : this.flat(side, h.f, h.n);
     const fists = new Set([...(ex.grip || []), ...Object.entries(ex.hands || {}).filter(([, h]) => h === 'fist').map(([k]) => k)]);
@@ -176,7 +176,7 @@ export class FigureView {
 
   // Two-bone IK. Each goal: { limb: 'arm.L'|'leg.R'|..., at: bone, f, off: [x,y,z] } places the wrist/ankle at a point
   // on another bone, or { limb, floor: bone, off: [dx, dz] } puts it on the floor beside a bone. pole: optional bend direction.
-  solveIK(goals, ex) {
+  solveIK(goals, ex, goals2, f = 0) { // goals2: the next key's goals, blended in by f
     const V = () => new THREE.Vector3(), P = (n, t) => (t ? this.tails[n] : this.byName[n]).getWorldPosition(V());
     const ends = new Set(goals.map(g => g.limb[0] === 'a' ? 'wrist.' + g.limb.slice(-1) : 'foot.' + g.limb.slice(-1)));
     let low = Infinity;
@@ -185,13 +185,14 @@ export class FigureView {
       const s = g.limb.slice(-1), arm = g.limb[0] === 'a';
       const B = arm ? ['upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02'] : ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02'];
       const [u1, u2, l1, l2] = B.map(b => b + '.' + s);
-      let T;
-      if (g.floor) { const q = P(g.floor); T = new THREE.Vector3(q.x + (g.off?.[0] || 0), (low === Infinity ? q.y : low) + (arm ? 0.25 : 0.75), q.z + (g.off?.[1] || 0)); }
-      else T = this.pt(g.at, g.f ?? 0).add(new THREE.Vector3(...(g.off || [0, 0, 0])));
+      const tgt = g => { if (g.floor) { const q = P(g.floor); return new THREE.Vector3(q.x + (g.off?.[0] || 0), (low === Infinity ? q.y : low) + (arm ? 0.25 : 0.75), q.z + (g.off?.[1] || 0)); }
+        return this.pt(g.at, g.f ?? 0).add(new THREE.Vector3(...(g.off || [0, 0, 0]))); };
+      const g2 = goals2 && goals2 !== goals && goals2.find(h => h.limb === g.limb), T = tgt(g);
+      if (g2 && f) T.lerp(tgt(g2), f);
       const S = P(u1), M = P(l1), E = P(l2, 1), a = M.distanceTo(S), b = E.distanceTo(M);
       const d = T.clone().sub(S), dl = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, d.length())), u = d.normalize();
       const x = (a * a - b * b + dl * dl) / (2 * dl), r = Math.sqrt(Math.max(0, a * a - x * x));
-      const pole = g.pole ? new THREE.Vector3(...g.pole) : M.clone().sub(S);
+      const pole = g.pole ? new THREE.Vector3(...g.pole) : M.clone().sub(S); if (g2?.pole && g.pole && f) pole.lerp(new THREE.Vector3(...g2.pole), f);
       const pp = pole.sub(u.clone().multiplyScalar(pole.dot(u))); if (pp.lengthSq() < 1e-6) pp.set(0, 1, 0); pp.normalize();
       const K = S.clone().addScaledVector(u, x).addScaledVector(pp, r), dU = K.clone().sub(S).normalize(), dL = S.clone().addScaledVector(u, dl).sub(K).normalize();
       for (const n of [u1, u2]) this.aim(n, dU.toArray());
@@ -267,8 +268,8 @@ export class FigureView {
         const l = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.5, 8), this.black), r = l.clone(); l.position.set(0.62, 0.65, 0); r.position.set(-0.62, 0.65, 0);
         g.add(body, handle, l, r); this.props.add(g);
       }
-      if (pr.type === 'roller') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.6, 28), this.black); m.rotation.z = Math.PI / 2; m.userData = { ...pr }; this.props.add(m); }
-      if (pr.type === 'wall') { const m = new THREE.Mesh(new THREE.BoxGeometry(7, pr.h || 22, 0.4), this.black); m.userData = { ...pr }; this.props.add(m); }
+      if (pr.type === 'roller') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.6, 28), this.black); if (pr.axis === 'z') m.rotation.x = Math.PI / 2; else m.rotation.z = Math.PI / 2; m.userData = { ...pr }; this.props.add(m); }
+      if (pr.type === 'wall') { const m = new THREE.Mesh(new THREE.BoxGeometry(pr.w || 7, pr.h || 22, 0.4), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'post') { const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 22, 1.1), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'block') { const m = new THREE.Mesh(new THREE.BoxGeometry(...(pr.size || [4.8, 0.45, 1.5])), this.black); m.userData = { ...pr }; this.props.add(m); }
     }
