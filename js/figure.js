@@ -270,7 +270,7 @@ export class FigureView {
       if (pr.type === 'roller') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.6, 28), this.black); m.rotation.z = Math.PI / 2; m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'wall') { const m = new THREE.Mesh(new THREE.BoxGeometry(7, 22, 0.4), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'post') { const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 22, 1.1), this.black); m.userData = { ...pr }; this.props.add(m); }
-      if (pr.type === 'block') { const m = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.45, 1.5), this.black); m.userData = pr; this.props.add(m); }
+      if (pr.type === 'block') { const m = new THREE.Mesh(new THREE.BoxGeometry(...(pr.size || [4.8, 0.45, 1.5])), this.black); m.userData = { ...pr }; this.props.add(m); }
     }
     this.props.traverse(o => { if (o.isMesh) o.material = this.black; });
   }
@@ -298,7 +298,8 @@ export class FigureView {
         const s = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI), f = pr.along ? pr.along[0] + (pr.along[1] - pr.along[0]) * s : pr.f;
         m.position.copy(this.pt(pr.bone, f)).add(new THREE.Vector3(0, -(pr.gap ?? 1.4), 0));
       }
-      if (pr.type === 'block') {
+      if (pr.type === 'block' && m.userData.fixed) m.position.copy(m.userData.fixed);
+      else if (pr.type === 'block' && pr.heels) {
         const a = this.pt(pr.heels[0], 0), b = this.pt(pr.heels[1], 0);
         m.position.copy(a.add(b).multiplyScalar(0.5)).add(new THREE.Vector3(0, -(pr.gap ?? 0.75), pr.dz ?? -0.2));
       }
@@ -350,6 +351,11 @@ export class FigureView {
     }
     for (const m of this.props.children) if (m.userData.type === 'post' || m.userData.type === 'wall') {
       this.pose(0); const p = this.pt(m.userData.bone, m.userData.f); m.userData.fixed = new THREE.Vector3(p.x + (m.userData.dx || 0), 11, p.z + (m.userData.dz || 0));
+    }
+    for (const m of this.props.children) if (m.userData.type === 'block' && m.userData.under) {
+      this.pose(m.userData.fixAt || 0); const u = m.userData.under.map(n => this.pt(n, m.userData.f ?? 0)), c = u.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / u.length);
+      const h = Math.max(0.5, c.y - (m.userData.gap ?? 0.4)), [w, , d] = m.userData.size || [3, 0, 1.6];
+      m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(w, h, d); m.userData.fixed = new THREE.Vector3(c.x + (m.userData.dx || 0), h / 2, c.z + (m.userData.dz || 0));
     }
     this.lift = 0; // autoGround: lift the body if any part sinks below the floor
     if (ex.autoGround) { let m = 0; for (const ph of [0, 0.25, 0.5, 0.75]) { this.pose(ph); m = Math.min(m, new THREE.Box3().setFromObject(this.mesh, true).min.y); } this.lift = m < -0.1 ? -m : 0; }

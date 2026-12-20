@@ -506,3 +506,151 @@ Object.assign(EXERCISES, {
     keys: [CT_A, CT_B], period: 4, yaw: 70, contacts: [...SIT, ['lowerleg02.R', 0.45], ['lowerleg02.L', 0.45]], anchor: 'root'
   })
 });
+
+// ---------- Rest · Runde 1 (Rücken) ----------
+const QUADC = [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['wrist.R', 0.25], ['wrist.L', 0.25]];
+const HOOK = { ...leg('R', [-0.1, 0.6, 0.8], [-0.02, -0.97, 0.2], [0, -0.15, 1]), ...leg('L', [0.1, 0.6, 0.8], [0.02, -0.97, 0.2], [0, -0.15, 1]) };
+const HEAD_HANDS = [{ limb: 'arm.L', at: 'head', f: 0.4, off: [0.55, -0.35, 0], pole: [1, 0.4, 0.2] }, { limb: 'arm.R', at: 'head', f: 0.4, off: [-0.55, -0.35, 0], pole: [-1, 0.4, 0.2] }];
+
+const KC = { ...BASE.supine, ...leg('R', [-0.14, 0.62, -0.77], [-0.05, -0.42, 0.9], [0, 0.6, 0.8]), ...leg('L', [0.14, 0.62, -0.77], [0.05, -0.42, 0.9], [0, 0.6, 0.8]),
+  ik: [{ limb: 'arm.L', at: 'lowerleg01.L', f: 0.25, off: [0.35, 0, 0], pole: [1, -0.3, 0] }, { limb: 'arm.R', at: 'lowerleg01.R', f: 0.25, off: [-0.35, 0, 0], pole: [-1, -0.3, 0] }] };
+const KC_B = { ...KC, ...leg('R', [-0.14, 0.5, -0.87], [-0.05, -0.5, 0.87], [0, 0.6, 0.8]), ...leg('L', [0.14, 0.5, -0.87], [0.05, -0.5, 0.87], [0, 0.6, 0.8]) };
+
+const SBS = d => ({ ...BASE.crossSit, ...spine([[-0.02 * d, 1, 0], [-0.1 * d, 1, 0], [-0.22 * d, 1, 0], [-0.34 * d, 1, 0], [-0.44 * d, 1, 0]], [-0.46 * d, 1, 0.05], [-0.42 * d, 1, 0.1]),
+  ...arm('L', [-0.3 * d, 1, 0.05], [-0.75 * d, 0.65, 0.05]),
+  ik: [{ limb: 'arm.R', floor: 'upperleg01.R', off: [-1.6 - 0.6 * d, 0.2], pole: [-0.4, 0, -1] }] });
+
+const TR = { ...BASE.supine, ...HOOK, ...spine([[0, 0.38, -1], [0, 0.3, -1], [0, 0.12, -1], [0, -0.12, -1], [0, -0.35, -1]], [0, -0.42, -1], [0, -0.38, -1]), ik: HEAD_HANDS };
+const TR_B = { ...TR, ...spine([[0, 0.38, -1], [0, 0.3, -1], [0, 0.08, -1], [0, -0.22, -1], [0, -0.48, -1]], [0, -0.55, -1], [0, -0.5, -1]) };
+
+const LB = { ...CP_A, root: rx(ROOT, 75), ...spine([[0, 0.3, 1], [0, 0.05, 1], [0, -0.15, 1], [0, -0.25, 1], [0, -0.28, 1]], [0, -0.2, 1], [0, -0.1, 1]),
+  ...leg('R', [-0.15, -0.65, 0.75], [0, -0.06, -1], [0, -0.15, -1]), ...leg('L', [0.15, -0.65, 0.75], [0, -0.06, -1], [0, -0.15, -1]),
+  ...arm('L', [0.1, -0.1, 1], [-0.12, 0.55, -0.83]), ...arm('R', [-0.1, -0.1, 1], [0.12, 0.55, -0.83]) };
+const LB_B = { ...LB, ...spine([[0, 0.28, 1], [0, 0.0, 1], [0, -0.22, 1], [0, -0.33, 1], [0, -0.36, 1]], [0, -0.25, 1], [0, -0.12, 1]) };
+
+const SBB = d => ({ ...spine([[-0.03 * d, 1, 0], [-0.1 * d, 1, 0], [-0.2 * d, 1, 0], [-0.3 * d, 1, 0], [-0.38 * d, 1, 0]], [-0.4 * d, 1, 0.05], [-0.38 * d, 1, 0.1]),
+  ...leg('R', [-0.06 - 0.05 * d, -1, 0], [-0.06 - 0.05 * d, -1, 0], [0, -0.25, 1]), ...leg('L', [0.08 - 0.05 * d, -1, 0], [0.08 - 0.05 * d, -1, 0], [0, -0.25, 1]),
+  ...arm('L', [0.15 - 0.4 * d, 1, 0.05], [0.2 - 0.6 * d, 0.95, 0.05]), ...arm('R', [-0.5 - 0.35 * d, 0.85, 0.05], [-0.35 - 0.6 * d, 0.9, 0.05]) });
+
+const WH = h => ({ root: rx(ROOT, -85), ...spine([[0, 0.1 + h, -1], [0, -0.15, -1], [0, -0.42, -1], [0, -0.68, -0.75], [0, -0.85, -0.5]], [0, -0.95, -0.15], [0, -1, 0.15]),
+  ...leg('R', [-0.12, -0.45 - h, 0.89], [-0.05, -1, -0.08], [0, -0.2, 1]), ...leg('L', [0.12, -0.45 - h, 0.89], [0.05, -1, -0.08], [0, -0.2, 1]),
+  ik: [{ limb: 'arm.L', floor: 'neck01', off: [1.6, -0.6], pole: [0.4, 0.2, -1] }, { limb: 'arm.R', floor: 'neck01', off: [-1.6, -0.6], pole: [-0.4, 0.2, -1] }] });
+
+const TN_A = { ...BASE.quad, ...arm('R', [-0.1, 1, 0.05], [-0.05, 1, 0.05]), tw: { spine03: -15, spine02: -20, spine01: -20, neck01: -15, head: -15 },
+  ik: [{ limb: 'arm.L', floor: 'upperarm01.L', off: [0.1, 0.2], pole: [0.3, 0, -1] }] };
+const TN_B = { ...BASE.quad, ...spine([[0, 0.15, 1], [0, 0.08, 1], [0, 0, 1], [0, -0.1, 1], [0, -0.2, 1]], [0, -0.3, 1], [0, -0.35, 1]),
+  ...arm('R', [0.75, -0.6, 0.2], [1, -0.15, 0.05]), tw: { spine03: 15, spine02: 22, spine01: 25, neck01: 20, head: 25 },
+  ik: [{ limb: 'arm.L', floor: 'upperarm01.L', off: [0.1, 0.2], pole: [0.3, 0, -1] }] };
+
+const RU = (th, sh, sp) => ({ ...BASE.supine, ...leg('R', [-0.1, th[0], th[1]], [-0.02, sh[0], sh[1]], [0, -0.15, 1]), ...leg('L', [0.1, th[0], th[1]], [0.02, sh[0], sh[1]], [0, -0.15, 1]),
+  ...spine([[0, sp, -1], [0, sp, -1], [0, sp * 0.5, -1], [0, 0, -1], [0, 0.05, -1]], [0, 0.15, -1], [0, 0.2, -1]), ik: HEAD_HANDS });
+
+const RD = s => ({ root: rx(ROOT, 35 * s), ...spine([[0, 1 - 0.5 * s, 0.9 * s], [0, 1 - 0.95 * s, s], [0, 1 - 1.35 * s, 0.95 * s], [0, 1 - 1.7 * s, 0.75 * s], [0, 1 - 1.9 * s, 0.5 * s]], [0, 1 - 2 * s, 0.25 * s], [0, 1 - 2 * s, 0.12 + 0.05 * s]),
+  ...leg('R', [-0.06, -1, -0.28 * s], [-0.04, -1, 0.12 * s], [0, -0.25, 1]), ...leg('L', [0.06, -1, -0.28 * s], [0.04, -1, 0.12 * s], [0, -0.25, 1]),
+  ...arm('L', [0.1, -1, 0.1 - 0.15 * s], [0.06, -1, 0.1 - 0.1 * s]), ...arm('R', [-0.1, -1, 0.1 - 0.15 * s], [-0.06, -1, 0.1 - 0.1 * s]) });
+
+const JC = s => ({ ...RD(s), ...leg('R', [-0.06, -1, -0.2 * s], [-0.06, -1, -0.05 * s], [0, -0.25, 1]), ...leg('L', [0.06, -1, -0.2 * s], [0.06, -1, -0.05 * s], [0, -0.25, 1]),
+  ...arm('L', [-0.12, -1, 0.15 - 0.15 * s], [-0.12, -1, 0.15 - 0.15 * s]), ...arm('R', [0.12, -1, 0.15 - 0.15 * s], [0.12, -1, 0.15 - 0.15 * s]) });
+
+const PT = t => ({ ...BASE.supine, ...HOOK, root: rx(ROOT, -90 - 14 * t), ...spine([[0, 0.06 - 0.1 * t, -1], [0, 0.03 - 0.08 * t, -1], [0, 0, -1], [0, -0.02, -1], [0, -0.03, -1]], [0, 0.15, -1], [0, 0.12, -1]) });
+
+// side-lying (on the left side, belly to +x, head to -z)
+const SL = { root: [0.963, 0, -0.268], ...spine([[0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1]], [0.05, 0, -1], [0.1, 0, -1]),
+  ...leg('R', [0.97, 0.02, 0.25], [0.05, 0, 1], [1, 0, 0.25]), ...leg('L', [0.97, -0.02, 0.25], [0.05, -0.02, 1], [1, -0.05, 0.25]),
+  ...arm('L', [1, -0.12, 0.05], [1, -0.08, 0.05]) };
+const OB_A = { ...SL, ...arm('R', [1, -0.02, 0.05], [1, -0.02, 0.05]) };
+const OB_M = { ...SL, ...arm('R', [0.15, 1, 0.05], [0.1, 1, 0.05]), tw: { spine03: 25, spine02: 35, spine01: 40, neck01: 30, head: 30 } };
+const OB_B = { ...SL, ...arm('R', [-1, -0.2, 0.05], [-1, -0.25, 0.05]), tw: { spine03: 35, spine02: 50, spine01: 60, neck01: 45, head: 45 } };
+
+Object.assign(EXERCISES, {
+  'knees-to-chest': p2({
+    areas: ['back'], equip: 'none', art: 'static', pos: 'lie', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['spine05', 'spine04'], f: [0, 1, 0] }],
+    name: { de: 'Knie zur Brust', en: 'Knees to chest' },
+    cue: { de: 'Leg dich auf den Rücken. Zieh beide Knie zur Brust und halt sie fest. Der untere Rücken wird lang.', en: 'Lie on your back. Hug both knees to your chest. Let your lower back lengthen.' },
+    keys: [KC, KC_B], period: 6, yaw: 80, contacts: LIE, anchor: 'root'
+  }),
+  'side-bend-sit': p2({
+    areas: ['back'], equip: 'none', art: 'static', pos: 'sit', level: 'easy', sided: true, secs: 45,
+    target: [{ b: ['spine04', 'spine03', 'spine02', 'shoulder01.L'], f: [1, 0, 0] }],
+    name: { de: 'Seitdehnung im Sitzen', en: 'Seated side bend' },
+    cue: { de: 'Sitz im Schneidersitz. Streck den linken Arm über den Kopf und neig dich nach rechts. Beide Sitzknochen bleiben am Boden.', en: 'Sit cross-legged. Reach your left arm overhead and lean to the right. Keep both sit bones down.' },
+    keys: [SBS(0.85), SBS(1)], period: 6, yaw: 10, side: 'L', mirrorYaw: true, hands: { R: hand([-1, 0, 0.3], [0, -1, 0]) }, contacts: SIT, anchor: 'root'
+  }),
+  'thoracic-roller': p2({
+    areas: ['back'], equip: 'roller', art: 'static', pos: 'lie', level: 'medium', sided: false, secs: 45,
+    target: [{ b: ['spine02', 'spine01'], f: [0, 0, 1] }],
+    name: { de: 'Brustwirbelsäule über die Rolle', en: 'Thoracic extension on roller' },
+    cue: { de: 'Leg die Rolle quer unter den oberen Rücken. Hände an den Hinterkopf. Lass den Oberkörper locker über die Rolle sinken.', en: 'Place the roller across your upper back. Hands behind your head. Let your upper body sink over the roller.' },
+    keys: [TR, TR_B], period: 6, yaw: 80, contacts: [['root', 1.1], ['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'foot.R',
+    props: [{ type: 'roller', bone: 'spine02', fixAt: 0, f: 0.5, gap: 1.45 }]
+  }),
+  'lat-block': p2({
+    areas: ['back', 'shoulder'], equip: 'block', art: 'static', pos: 'kneel', level: 'medium', sided: false, secs: 45,
+    target: [{ b: ['shoulder01.L', 'shoulder01.R', 'spine02', 'spine03'], f: [0, -1, 0] }],
+    name: { de: 'Lat-Dehnung am Block', en: 'Lat stretch on a block' },
+    cue: { de: 'Knie dich hin und leg die Ellbogen auf einen Block. Hände über dem Kopf zusammen. Schieb den Po Richtung Fersen und lass die Brust sinken.', en: 'Kneel and rest your elbows on a block. Palms together overhead. Sit back toward your heels and let your chest sink.' },
+    keys: [LB, LB_B], period: 6, yaw: 130, contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['foot.R', 0.5], ['foot.L', 0.5]], anchor: 'lowerleg01.R',
+    props: [{ type: 'block', under: ['lowerarm01.L', 'lowerarm01.R'], size: [3.4, 0, 1.6], gap: 0.45 }]
+  }),
+  'side-bend-band': p2({
+    areas: ['back'], equip: 'band', art: 'static', pos: 'stand', level: 'medium', sided: true, secs: 30,
+    target: [{ b: ['spine04', 'spine03', 'spine02', 'shoulder01.L'], f: [1, 0, 0] }],
+    name: { de: 'Seitneigung mit Band', en: 'Standing side bend with band' },
+    cue: { de: 'Halt das Band gespannt über dem Kopf. Neig dich langsam nach rechts. Die Hüfte schiebt leicht nach links.', en: 'Hold the band taut overhead. Slowly lean to the right. Let your hips shift slightly left.' },
+    keys: [SBB(0.85), SBB(1)], period: 6, yaw: 8, side: 'L', mirrorYaw: true, grip: ['L', 'R'],
+    props: [{ type: 'band', from: ['metacarpal3.L'], to: 'metacarpal3.R', toF: 1 }]
+  }),
+  'bridge-wheel': p2({
+    areas: ['back', 'chest', 'shoulder'], equip: 'none', art: 'static', pos: 'lie', level: 'hard', sided: false, secs: 20,
+    target: [{ b: ['spine05', 'spine04', 'spine03', 'spine02'], f: [0, 1, 0] }],
+    name: { de: 'Brücke (Rad)', en: 'Wheel pose' },
+    cue: { de: 'Hände neben den Kopf, Finger zu den Füßen. Drück Hüfte und Brust nach oben. Nur so weit, wie es gut geht.', en: 'Hands beside your head, fingers toward your feet. Press hips and chest up. Only go as far as feels good.' },
+    keys: [WH(0), WH(0.1)], period: 6, yaw: 90, hands: { L: FLOOR, R: FLOOR }, contacts: [['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'foot.R'
+  }),
+  'thread-needle': p2({
+    areas: ['back', 'shoulder'], equip: 'none', art: 'dynamic', pos: 'kneel', level: 'easy', sided: true, secs: 45,
+    target: [{ b: ['spine02', 'spine01', 'shoulder01.R'] }],
+    name: { de: 'Faden einfädeln', en: 'Thread the needle' },
+    cue: { de: 'Geh in den Vierfüßlerstand. Öffne den rechten Arm zur Decke. Fädle ihn dann unter dem linken Arm durch und leg die Schulter ab.', en: 'Start on all fours. Open your right arm to the ceiling. Then thread it under your left arm and rest your shoulder down.' },
+    keys: [TN_A, TN_B], period: 6, yaw: -30, camUp: 6, side: 'R', mirrorYaw: true, hands: { L: FLOOR, R: hand([1, 0, 0], [0, 1, 0]) }, contacts: QUADC.slice(0, 2), anchor: 'lowerleg01.R'
+  }),
+  'roll-upper-back': p2({
+    areas: ['back'], equip: 'roller', art: 'dynamic', pos: 'lie', level: 'easy', sided: false, secs: 30,
+    target: [{ b: ['spine03', 'spine02', 'spine01'], f: [0, -1, 0] }],
+    name: { de: 'Oberen Rücken ausrollen', en: 'Foam roll upper back' },
+    cue: { de: 'Rolle unter den oberen Rücken, Hände an den Hinterkopf, Po anheben. Roll langsam vor und zurück.', en: 'Roller under your upper back, hands behind your head, hips up. Roll slowly back and forth.' },
+    keys: [RU([0.45, 0.89], [-1, 0.1], -0.12), RU([0.62, 0.78], [-0.98, -0.2], 0.08)], period: 4, yaw: 80, contacts: [['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'foot.R',
+    props: [{ type: 'roller', bone: 'spine02', fixAt: 0, f: 0.5, gap: 1.45 }]
+  }),
+  'roll-down': p2({
+    areas: ['back', 'hamstrings'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['spine05', 'spine04', 'spine03', 'spine02'], f: [0, 0, -1] }],
+    name: { de: 'Abrollen im Stehen', en: 'Standing roll down' },
+    cue: { de: 'Kinn zur Brust und roll Wirbel für Wirbel nach unten. Knie leicht gebeugt. Dann langsam wieder hochrollen.', en: 'Chin to chest and roll down one vertebra at a time. Soft knees. Then slowly roll back up.' },
+    keys: [RD(0), RD(0.5), RD(1)], period: 7, yaw: 90
+  }),
+  'pelvic-tilt': p2({
+    areas: ['back'], equip: 'none', art: 'dynamic', pos: 'lie', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['spine05', 'pelvis.L', 'pelvis.R'] }],
+    name: { de: 'Becken kippen', en: 'Pelvic tilts' },
+    cue: { de: 'Leg dich auf den Rücken, Füße aufgestellt. Drück den unteren Rücken sanft in den Boden. Dann wieder lösen.', en: 'Lie on your back, feet flat. Gently press your lower back into the floor. Then release.' },
+    keys: [PT(0), PT(1)], period: 4, yaw: 85, hands: { L: FLOOR, R: FLOOR }, contacts: [...LIE, ['foot.R', 0.4], ['foot.L', 0.4]], anchor: 'root'
+  }),
+  'open-book': p2({
+    areas: ['back', 'chest'], equip: 'none', art: 'dynamic', pos: 'lie', level: 'medium', sided: true, secs: 45,
+    target: [{ b: ['spine03', 'spine02', 'spine01', 'breast.R'] }],
+    name: { de: 'Buch öffnen', en: 'Open book' },
+    cue: { de: 'Leg dich auf die linke Seite, Knie angewinkelt, Arme vor dir. Öffne den rechten Arm in einem Bogen zur anderen Seite und schau ihm nach.', en: 'Lie on your left side, knees bent, arms in front. Sweep your right arm over to the other side and follow it with your eyes.' },
+    keys: [OB_A, OB_M, OB_B], period: 7, yaw: 150, pitch: 55, side: 'L', mirrorYaw: true, hands: { L: FLOOR },
+    contacts: [['lowerleg01.L', 0.5], ['upperarm01.L', 0.2], ['upperleg01.L', 0.3]], anchor: 'root'
+  }),
+  'jefferson-curl': p2({
+    areas: ['back', 'hamstrings'], equip: 'kettlebell', art: 'dynamic', pos: 'stand', level: 'hard', sided: false, secs: 30,
+    target: [{ b: ['spine05', 'spine04', 'spine03', 'spine02'], f: [0, 0, -1] }, { b: ['upperleg01.L', 'upperleg01.R'], f: [0, 0, -1] }],
+    name: { de: 'Jefferson Curl', en: 'Jefferson curl' },
+    cue: { de: 'Nimm ein leichtes Gewicht. Roll Wirbel für Wirbel nach unten, Beine lang. Ganz langsam wieder hochrollen.', en: 'Use a light weight. Roll down one vertebra at a time, legs long. Roll back up very slowly.' },
+    keys: [JC(0), JC(0.5), JC(1)], period: 8, yaw: 90, grip: ['L', 'R'],
+    props: [{ type: 'kettlebell', hands: ['lowerarm02.L', 'lowerarm02.R'], offset: [0, -1.15, 0.1] }]
+  })
+});
