@@ -536,7 +536,7 @@ const LB_B = { ...LB, ...spine([[0, 0.28, 1], [0, 0.0, 1], [0, -0.22, 1], [0, -0
 
 const SBB = d => ({ ...spine([[-0.03 * d, 1, 0], [-0.1 * d, 1, 0], [-0.2 * d, 1, 0], [-0.3 * d, 1, 0], [-0.38 * d, 1, 0]], [-0.4 * d, 1, 0.05], [-0.38 * d, 1, 0.1]),
   ...leg('R', [-0.06 - 0.05 * d, -1, 0], [-0.06 - 0.05 * d, -1, 0], [0, -0.25, 1]), ...leg('L', [0.08 - 0.05 * d, -1, 0], [0.08 - 0.05 * d, -1, 0], [0, -0.25, 1]),
-  ...arm('L', [0.15 - 0.4 * d, 1, 0.05], [0.2 - 0.6 * d, 0.95, 0.05]), ...arm('R', [-0.5 - 0.35 * d, 0.85, 0.05], [-0.35 - 0.6 * d, 0.9, 0.05]) });
+  ...arm('L', [0.15 - 0.4 * d, 1, 0.05], [0.2 - 0.6 * d, 0.95, 0.05]), ...arm('R', [-0.4 - 0.3 * d, 0.92, 0.05], [-0.5 - 0.4 * d, 0.87, 0.05]) });
 
 const WH = h => ({ root: rx(ROOT, -85), ...spine([[0, 0.1 + h, -1], [0, -0.15, -1], [0, -0.42, -1], [0, -0.68, -0.75], [0, -0.85, -0.5]], [0, -0.95, -0.15], [0, -1, 0.15]),
   ...leg('R', [-0.12, -0.45 - h, 0.89], [-0.05, -1, -0.08], [0, -0.2, 1]), ...leg('L', [0.12, -0.45 - h, 0.89], [0.05, -1, -0.08], [0, -0.2, 1]),
@@ -703,7 +703,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['shoulder01.L', 'upperarm01.L'], f: [0, 0, -1] }],
     name: { de: 'Schläfer-Dehnung', en: 'Sleeper stretch' },
     cue: { de: 'Leg dich auf die linke Seite, Oberarm vor dir, Ellbogen 90 Grad. Drück den Unterarm mit der anderen Hand sanft Richtung Boden.', en: 'Lie on your left side, upper arm in front, elbow at 90 degrees. Gently press the forearm toward the floor with your other hand.' },
-    keys: [SLP(0.75), SLP(1)], period: 6, yaw: 90, pitch: 20, side: 'L', mirrorYaw: true,
+    keys: [SLP(0.75), SLP(1)], period: 6, yaw: -60, pitch: 60, side: 'L', mirrorYaw: true,
     contacts: [['lowerleg01.L', 0.5], ['upperarm01.L', 0.2], ['upperleg01.L', 0.3]], anchor: 'root'
   }),
   'puppy': p3({
@@ -839,7 +839,7 @@ const KW = d => ({ ...spine([[0, 1, 0.1 + 0.1 * d], [0, 1, 0.1 + 0.1 * d], [0, 1
 
 const DSR = d => ({ ...SQ_B, ...leg('R', [-0.5, 0.32 - 0.1 * d, 0.8], [-0.12, -0.8 + 0.08 * d, -0.58 - 0.1 * d], [-0.15, -0.15, 0.97]), ...leg('L', [0.5, 0.32 - 0.1 * d, 0.8], [0.12, -0.8 + 0.08 * d, -0.58 - 0.1 * d], [0.15, -0.15, 0.97]),
   ...spine([[0, 1, 0.35 + 0.15 * d], [0, 1, 0.28 + 0.12 * d], [0, 1, 0.2 + 0.1 * d], [0, 1, 0.12], [0, 1, 0.06]], [0, 1, 0.12], [0, 1, 0.18]),
-  ik: [{ limb: 'arm.L', at: 'spine01', f: 0.4, off: [0.12, -1.8, 1.7], pole: [1, -1, 0] }, { limb: 'arm.R', at: 'spine01', f: 0.4, off: [-0.12, -1.8, 1.7], pole: [-1, -1, 0] }] });
+  ik: [{ limb: 'arm.L', at: 'spine01', f: 0.4, off: [0.1, -1.0, 1.5], pole: [1, -0.6, 0] }, { limb: 'arm.R', at: 'spine01', f: 0.4, off: [-0.1, -1.0, 1.5], pole: [-1, -0.6, 0] }] });
 
 Object.assign(EXERCISES, {
   'legs-up-wall': p3({
@@ -1007,7 +1007,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['upperleg01.R', 'upperleg02.R'], f: [0, 0, 1] }],
     name: { de: 'Oberschenkel-Vorderseite in Seitlage', en: 'Side-lying quad stretch' },
     cue: { de: 'Leg dich auf die linke Seite. Greif den rechten Fuß und zieh die Ferse zum Po. Schieb die Hüfte leicht nach vorn.', en: 'Lie on your left side. Hold your right foot and draw the heel toward your seat. Press your hips slightly forward.' },
-    keys: [SLQ(0), SLQ(1)], period: 6, yaw: 90, pitch: 20, side: 'R', mirrorYaw: true,
+    keys: [SLQ(0), SLQ(1)], period: 6, yaw: 60, pitch: 35, side: 'R', mirrorYaw: true,
     contacts: [['upperleg02.L', 0.5], ['upperarm01.L', 0.2], ['upperleg01.L', 0.3]], anchor: 'root'
   }),
   'straddle-sit': p3({
@@ -1326,7 +1326,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['pelvis.L', 'pelvis.R', 'upperleg01.L', 'upperleg01.R'] }],
     name: { de: 'Scheibenwischer liegend', en: 'Lying windshield wipers' },
     cue: { de: 'Rückenlage, Füße weiter als hüftbreit aufgestellt. Lass beide Knie langsam von einer Seite zur anderen kippen.', en: 'Lie on your back, feet wider than hip width. Slowly let both knees tip from side to side.' },
-    keys: [WW(1), WW(-1)], period: 5, yaw: 180, pitch: 65, hands: { L: FLOOR, R: FLOOR }, contacts: LIE, anchor: 'root'
+    keys: [WW(1), WW(-1)], period: 5, yaw: 60, pitch: 35, hands: { L: FLOOR, R: FLOOR }, contacts: LIE, anchor: 'root'
   }),
   'roll-glute': p3({
     areas: ['hip'], equip: 'roller', art: 'dynamic', pos: 'sit', level: 'easy', sided: true, secs: 30,
