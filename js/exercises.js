@@ -1114,7 +1114,7 @@ const FKB = t => ({ ...BASE.crossSit, ...arm('L', [0.35, -0.8, 0.45], [0.5, -0.2
 const NA = d => ({ ...BASE.crossSit, neck01: [0.2 + 0.05 * d, 0.85 - 0.1 * d, 0.5 + 0.1 * d], head: [0.3 + 0.08 * d, 0.6 - 0.15 * d, 0.75 + 0.1 * d], tw: { neck01: 15, head: 20 },
   ...arm('L', [0.15, -1, 0.1], [0.05, -0.7, 0.7]), ik: [{ limb: 'arm.R', at: 'head', f: 0.7, off: [0.2, 0.2, -0.6], pole: [-1, 0.3, 0.2] }] });
 
-const HT = t => ({ ...BASE.crossSit, neck01: [t * 0.002, 1, 0.08], head: [t * 0.004, 1, 0.14], tw: { neck01: t * 0.45, head: t * 0.55 }, ik: ON_THIGHS });
+const HT = t => ({ ...BASE.crossSit, neck01: [t * 0.002, 1, 0.08], head: [t * 0.004, 1, 0.14], tw: { spine02: t * 0.06, spine03: t * 0.12, neck01: t * 0.5, head: t * 0.6 }, ik: ON_THIGHS });
 
 const SSR = d => ({ ...spine([[-0.03 * d, 1, 0], [-0.1 * d, 1, 0], [-0.2 * d, 1, 0], [-0.3 * d, 1, 0], [-0.38 * d, 1, 0]], [-0.4 * d, 1, 0.05], [-0.38 * d, 1, 0.1]),
   ...leg('R', [-0.06 - 0.05 * d, -1, 0], [-0.06 - 0.05 * d, -1, 0], [0, -0.25, 1]), ...leg('L', [0.08 - 0.05 * d, -1, 0], [0.08 - 0.05 * d, -1, 0], [0, -0.25, 1]),
@@ -1199,7 +1199,7 @@ Object.assign(EXERCISES, {
     target: [{ b: ['neck01', 'neck02', 'neck03'] }],
     name: { de: 'Kopf langsam drehen', en: 'Slow head turns' },
     cue: { de: 'Sitz aufrecht. Dreh den Kopf langsam nach links und rechts, so weit es angenehm ist. Die Schultern bleiben ruhig.', en: 'Sit tall. Slowly turn your head left and right as far as feels good. Keep your shoulders still.' },
-    keys: [HT(55), HT(-55)], period: 5, yaw: 40, contacts: SIT, anchor: 'root'
+    keys: [HT(55), HT(-55)], period: 5, yaw: 15, contacts: SIT, anchor: 'root'
   }),
   'standing-side-reach': p3({
     areas: ['full', 'back'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: true, secs: 30,
