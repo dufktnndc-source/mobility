@@ -148,10 +148,14 @@ export class FigureView {
       v1.set(...A[n]).normalize(); v2.set(...B[n]).normalize();
       q.setFromUnitVectors(v1, v2); const qi = new THREE.Quaternion().slerp(q, f);
       this.aim(n, v1.clone().applyQuaternion(qi).toArray());
+      const tw = (keys[i].tw?.[n] || 0) * (1 - f) + (keys[i + 1].tw?.[n] || 0) * f;
+      if (tw) this.twist(n, tw);
     }
     this.mesh.updateMatrixWorld(true);
     for (const side of ex.grip || []) this.fist(side);
     for (const [side, h] of Object.entries(ex.hands || {})) h === 'fist' ? this.fist(side) : this.flat(side, h.f, h.n);
+    const fists = new Set([...(ex.grip || []), ...Object.entries(ex.hands || {}).filter(([, h]) => h === 'fist').map(([k]) => k)]);
+    for (const side of ['L', 'R']) if (!fists.has(side)) this.mitten(side);
     // ground contact: lowest of feet / knees touches the floor, anchor foot stays put
     const p = new THREE.Vector3(); let low = Infinity;
     for (const [n, off] of ex.contacts || [['foot.R', 0.75], ['foot.L', 0.75]]) { this.byName[n].getWorldPosition(p); low = Math.min(low, p.y - off); }
@@ -159,6 +163,23 @@ export class FigureView {
     if (this.z0 === undefined) this.z0 = p.z;
     this.mesh.position.set(0, -low, this.z0 - p.z); this.mesh.updateMatrixWorld(true);
     this.updateProps(ph);
+  }
+
+  twist(n, degs) { // rotate a bone around its own axis (e.g. to turn the chest open)
+    const b = this.byName[n], ax = this.tails[n].getWorldPosition(new THREE.Vector3()).sub(b.getWorldPosition(new THREE.Vector3())).normalize();
+    const q = new THREE.Quaternion().setFromAxisAngle(ax, deg(degs)), wq = new THREE.Quaternion(), pq = new THREE.Quaternion();
+    b.getWorldQuaternion(wq); b.parent.getWorldQuaternion(pq);
+    b.quaternion.copy(pq.invert().multiply(q.multiply(wq))); b.updateMatrixWorld(true);
+  }
+
+  // simplified hand: fingers straight and closed, thumb along the index finger (fewer odd shapes)
+  mitten(side) {
+    const W = n => this.byName[n + '.' + side].getWorldPosition(new THREE.Vector3());
+    const h = W('finger3-1').sub(W('wrist')).normalize();
+    for (const f of [2, 3, 4, 5]) for (const k of [1, 2, 3]) if (this.byName[`finger${f}-${k}.${side}`]) this.aim(`finger${f}-${k}.${side}`, h.toArray());
+    const lat = W('finger2-1').sub(W('finger5-1')).normalize();
+    const t = h.clone().multiplyScalar(0.8).add(lat.multiplyScalar(0.15)).normalize();
+    for (const k of [1, 2, 3]) if (this.byName[`finger1-${k}.${side}`]) this.aim(`finger1-${k}.${side}`, t.toArray());
   }
 
   handFrame(side) { // direction wrist -> middle knuckle, and palm normal (geometry of the MakeHuman hand)
@@ -219,6 +240,7 @@ export class FigureView {
         g.add(body, handle, l, r); this.props.add(g);
       }
       if (pr.type === 'roller') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 4.6, 28), this.black); m.rotation.z = Math.PI / 2; m.userData = { ...pr }; this.props.add(m); }
+      if (pr.type === 'post') { const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 22, 1.1), this.black); m.userData = { ...pr }; this.props.add(m); }
       if (pr.type === 'block') { const m = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.45, 1.5), this.black); m.userData = pr; this.props.add(m); }
     }
     this.props.traverse(o => { if (o.isMesh) o.material = this.black; });
@@ -242,7 +264,7 @@ export class FigureView {
         const a = this.pt(pr.hands[0], 1), b = this.pt(pr.hands[1], 1);
         m.position.copy(a.add(b).multiplyScalar(0.5)).add(new THREE.Vector3(...(pr.offset || [0, -0.9, 0.2])));
       }
-      if (pr.type === 'roller' && m.userData.fixed) m.position.copy(m.userData.fixed);
+      if ((pr.type === 'roller' || pr.type === 'post') && m.userData.fixed) m.position.copy(m.userData.fixed);
       else if (pr.type === 'roller') {
         const s = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI), f = pr.along ? pr.along[0] + (pr.along[1] - pr.along[0]) * s : pr.f;
         m.position.copy(this.pt(pr.bone, f)).add(new THREE.Vector3(0, -(pr.gap ?? 1.4), 0));
@@ -291,6 +313,9 @@ export class FigureView {
     // a roller that stays put while the body rolls over it: place it under the bone once
     for (const m of this.props.children) if (m.userData.type === 'roller' && m.userData.fixAt !== undefined) {
       this.pose(m.userData.fixAt); m.userData.fixed = this.pt(m.userData.bone, m.userData.f).add(new THREE.Vector3(0, -m.userData.gap, 0));
+    }
+    for (const m of this.props.children) if (m.userData.type === 'post') {
+      this.pose(0); const p = this.pt(m.userData.bone, m.userData.f); m.userData.fixed = new THREE.Vector3(p.x + (m.userData.dx || 0), 11, p.z + (m.userData.dz || 0));
     }
     this.frame(); this.draw();
   }

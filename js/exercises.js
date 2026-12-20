@@ -201,3 +201,160 @@ export const EXERCISES = {
     target: [{ b: ['pelvis.L', 'upperleg01.L', 'upperleg02.L'], f: [0, 0, 1] }]
   }
 };
+
+// ---------- Paket 1 ----------
+const PRN = d => rx(d, 80);
+const TWS = 28;
+const hand = (f, n) => ({ f, n });
+const FLOOR = hand([0, 0, 1], [0, -1, 0]);
+
+// child's pose
+const CP_A = {
+  root: rx(ROOT, 60), ...spine([[0, 0.15, 1], [0, -0.15, 1], [0, -0.38, 1], [0, -0.5, 1], [0, -0.55, 1]], [0, -0.35, 1], [0, -0.4, 1]),
+  ...leg('R', [-0.18, -0.4, 0.9], [0, -0.06, -1], [0, -0.15, -1]), ...leg('L', [0.18, -0.4, 0.9], [0, -0.06, -1], [0, -0.15, -1]),
+  ...arm('R', [-0.12, -0.35, 1], [-0.08, -0.2, 1]), ...arm('L', [0.12, -0.35, 1], [0.08, -0.2, 1])
+};
+const CP_B = { ...CP_A, ...spine([[0, 0.22, 1], [0, -0.06, 1], [0, -0.3, 1], [0, -0.45, 1], [0, -0.52, 1]], [0, -0.35, 1], [0, -0.4, 1]) };
+
+// cat-cow
+const QL = { ...leg('R', [-0.08, -1, 0], [0, -0.05, -1], [0, -0.55, -0.85]), ...leg('L', [0.08, -1, 0], [0, -0.05, -1], [0, -0.55, -0.85]),
+  ...arm('R', [-0.08, -1, 0], [-0.05, -1, 0]), ...arm('L', [0.08, -1, 0], [0.05, -1, 0]) };
+const CAT = { root: PRN(ROOT), ...QL, ...spine([[0, 0.55, 1], [0, 0.45, 1], [0, 0.2, 1], [0, -0.05, 1], [0, -0.2, 1]], [0, -0.75, 0.65], [0, -0.9, 0.35]) };
+const COW = { root: rx(ROOT, 95), ...QL, ...spine([[0, -0.05, 1], [0, 0.0, 1], [0, 0.15, 1], [0, 0.35, 1], [0, 0.5, 1]], [0, 0.55, 1], [0, 0.6, 1]) };
+
+// cross-body shoulder stretch (left arm)
+const XB = {
+  ...arm('L', [-1, -0.05, 0.3], [-1, 0, 0.12]),
+  ...arm('R', [0.05, -0.75, 0.66], [0.75, 0.55, 0.35])
+};
+
+// doorway chest stretch (left arm on the frame, right foot forward)
+const DW = {
+  ...spine([[0, 1, 0.08], [0, 1, 0.08], [0, 1, 0.06], [0, 1, 0.04], [0, 1, 0]], [0, 1, 0.08], [0, 1, 0.1]),
+  ...leg('R', [0, -1, 0.3], [0, -1, -0.02], [0, -0.25, 1]), ...leg('L', [0, -1, -0.2], [0, -1, -0.2], [0, -0.3, 1]),
+  ...arm('L', [1, 0, -0.35], [0, 1, -0.05]), ...arm('R', [-0.15, -1, 0.05], [-0.1, -1, 0.1])
+};
+
+// wrist flexor stretch (left arm forward, fingers down)
+const WF = {
+  ...arm('L', [0.08, -0.05, 1], [0.06, -0.05, 1]),
+  ...arm('R', [0.1, -0.35, 0.93], [0.45, 0.2, 0.87])
+};
+
+// ear to shoulder, cross-legged (stretch on the left side)
+const ES = {
+  ...spine([[0, 1, -0.05], [0, 1, -0.03], [0, 1, 0], [0, 1, 0], [0, 1, 0]], [-0.4, 1, 0.05], [-0.6, 1, 0.1]),
+  ...leg('L', [0.72, -0.15, 0.68], [-0.92, -0.08, 0.38], [-0.3, -0.3, 0.9]), ...leg('R', [-0.72, -0.12, 0.68], [0.92, -0.05, 0.32], [0.3, -0.3, 0.9]),
+  ...arm('L', [0.12, -1, 0.05], [0.05, -0.7, 0.7]), ...arm('R', [-0.55, 0.75, 0.2], [0.85, 0.5, 0.1])
+};
+
+// downward dog
+const DD = {
+  root: rx(ROOT, 125), ...spine([[0, -0.55, 0.85], [0, -0.6, 0.8], [0, -0.65, 0.76], [0, -0.68, 0.73], [0, -0.7, 0.71]], [0, -0.85, 0.5], [0, -0.95, 0.25]),
+  ...leg('R', [-0.04, -0.82, -0.57], [-0.02, -0.92, -0.4], [0, -0.3, 1]), ...leg('L', [0.04, -0.82, -0.57], [0.02, -0.92, -0.4], [0, -0.3, 1]),
+  ...arm('R', [-0.1, -0.7, 0.71], [-0.08, -0.72, 0.69]), ...arm('L', [0.1, -0.7, 0.71], [0.08, -0.72, 0.69])
+};
+const DD_B = { ...DD, ...leg('R', [-0.04, -0.85, -0.53], [-0.02, -0.94, -0.33], [0, -0.3, 1]), ...leg('L', [0.04, -0.85, -0.53], [0.02, -0.94, -0.33], [0, -0.3, 1]) };
+
+// world's greatest stretch (left foot forward)
+const WG_LEGS = { ...leg('L', [0.15, -0.08, 1], [0, -1, 0.02], [0, -0.25, 1]), ...leg('R', [-0.05, -0.5, -0.87], [-0.03, -0.45, -0.89], [0, -0.7, 0.7]) };
+const WG_A = { root: rx(ROOT, 60), ...WG_LEGS, ...spine([[0, 0.35, 1], [0, 0.3, 1], [0, 0.25, 1], [0, 0.2, 1], [0, 0.15, 1]], [0, 0.05, 1], [0, -0.1, 1]),
+  ...arm('R', [0.05, -1, 0.12], [0.02, -1, 0.05]), ...arm('L', [-0.2, -1, 0.15], [-0.1, -1, 0.05]) };
+const WG_C = { ...WG_A, ...arm('L', [0.12, 1, 0], [0.08, 1, 0]), ...spine([[0, 0.35, 1], [0, 0.32, 1], [0, 0.3, 1], [0, 0.28, 1], [0, 0.25, 1]], [0, 0.2, 1], [0, 0.15, 1]),
+  tw: { spine03: TWS, spine02: TWS, spine01: TWS, neck01: TWS } };
+
+// standing quad stretch (left leg)
+const SQS = {
+  ...spine([[0, 1, 0.02], [0, 1, 0.02], [0, 1, 0], [0, 1, 0], [0, 1, 0]], [0, 1, 0.05], [0, 1, 0.1]),
+  ...leg('L', [0.02, -1, -0.12], [0, 0.98, -0.2], [0, 0.3, -1]),
+  ...arm('L', [0.15, -0.95, -0.3], [0.08, -0.55, -0.83]), ...arm('R', [-1, -0.15, 0], [-1, -0.05, 0.05])
+};
+
+// supine figure 4 (left ankle on right knee)
+const F4 = {
+  root: SUP(ROOT), ...spine([[0, 0.03, -1], [0, 0.02, -1], [0, 0, -1], [0, -0.02, -1], [0, -0.03, -1]], [0, 0.15, -1], [0, 0.12, -1]),
+  ...leg('R', [-0.04, 0.72, 0.69], [0, -0.82, 0.57], [0, -0.15, 1]),
+  ...leg('L', [0.537, 0.71, 0.455], [-0.979, 0.178, 0.103], [-0.55, 0.15, 0.82]),
+  ...arm('R', [-0.35, -0.03, 0.94], [-0.25, -0.02, 0.97]), ...arm('L', [0.35, -0.03, 0.94], [0.25, -0.02, 0.97])
+};
+const F4_B = { ...F4, ...spine([[0, 0.05, -1], [0, 0.03, -1], [0, 0.01, -1], [0, -0.01, -1], [0, -0.02, -1]], [0, 0.15, -1], [0, 0.12, -1]) };
+
+Object.assign(EXERCISES, {
+  'child-pose': {
+    areas: ['back'], equip: 'none', art: 'static', pos: 'kneel', level: 'easy', sided: false, secs: 60,
+    target: [{ b: ['spine05', 'spine04', 'spine03'], f: [0, 0, -1] }],
+    name: { de: 'Kindhaltung', en: "Child's pose" },
+    cue: { de: 'Setz dich auf die Fersen und leg den Oberkörper ab. Streck die Arme weit nach vorn. Atme ruhig in den Rücken.', en: 'Sit back on your heels and fold forward. Reach your arms long. Breathe slowly into your back.' },
+    keys: [CP_A, CP_B], period: 5, yaw: 70, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['wrist.R', 0.25], ['wrist.L', 0.25], ['head', 0.95]], anchor: 'lowerleg01.R'
+  },
+  'cat-cow': {
+    areas: ['back'], equip: 'none', art: 'dynamic', pos: 'kneel', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'], f: [0, 0, -1] }],
+    name: { de: 'Katze-Kuh', en: 'Cat-cow' },
+    cue: { de: 'Geh in den Vierfüßlerstand. Mach den Rücken rund, dann senk den Bauch. Bewege dich im Rhythmus deines Atems.', en: 'Start on all fours. Round your back, then let your belly sink. Move with your breath.' },
+    keys: [CAT, COW], period: 6, yaw: 80, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['lowerleg01.R', 0.5], ['lowerleg01.L', 0.5], ['wrist.R', 0.25], ['wrist.L', 0.25]], anchor: 'lowerleg01.R'
+  },
+  'cross-body': {
+    areas: ['shoulder'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: true, secs: 30,
+    target: [{ b: ['shoulder01.L', 'upperarm01.L', 'clavicle.L'], f: [1, 0.3, -0.6] }],
+    name: { de: 'Arm vor der Brust', en: 'Cross-body shoulder stretch' },
+    cue: { de: 'Zieh den linken Arm quer vor die Brust. Halte ihn mit der rechten Hand am Oberarm. Lass die Schultern locker.', en: 'Bring your left arm across your chest. Hold it at the upper arm. Keep your shoulders relaxed.' },
+    keys: [XB, XB], period: 5, yaw: 25, side: 'L', mirrorYaw: true, hands: { R: hand([-0.3, 0.2, 1], [0, 0, -1]) }
+  },
+  'doorway-chest': {
+    areas: ['chest'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: true, secs: 30,
+    target: [{ b: ['breast.L', 'shoulder01.L', 'clavicle.L', 'spine01'], f: [0.5, 0, 1] }],
+    name: { de: 'Türrahmen-Dehnung', en: 'Doorway chest stretch' },
+    cue: { de: 'Leg den linken Unterarm an den Türrahmen, Ellbogen auf Schulterhöhe. Mach einen kleinen Schritt nach vorn. Spür die Dehnung in der Brust.', en: 'Place your left forearm on a door frame at shoulder height. Take a small step forward. Feel the stretch in your chest.' },
+    keys: [DW, DW], period: 5, yaw: 35, side: 'L', mirrorYaw: true, hands: { L: hand([0, 1, 0], [-1, 0, 0]) },
+    anchor: 'foot.R', props: [{ type: 'post', bone: 'lowerarm01.L', f: 0.5, dx: 0.55 }]
+  },
+  'wrist-flexor': {
+    areas: ['arms'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: true, secs: 30,
+    target: [{ b: ['lowerarm01.L', 'lowerarm02.L', 'wrist.L'], f: [0, 0, 1] }],
+    name: { de: 'Unterarm-Dehnung', en: 'Forearm stretch' },
+    cue: { de: 'Streck den linken Arm nach vorn, Finger nach unten. Zieh die Finger mit der anderen Hand sanft zu dir.', en: 'Extend your left arm, fingers pointing down. Gently pull your fingers toward you.' },
+    keys: [WF, WF], period: 5, yaw: 60, side: 'L', mirrorYaw: true, hands: { L: hand([0, -1, 0.15], [0, 0.1, 1]), R: hand([0.9, -0.4, 0], [0, 0, -1]) }
+  },
+  'neck-side': {
+    areas: ['neck'], equip: 'none', art: 'static', pos: 'sit', level: 'easy', sided: true, secs: 30,
+    target: [{ b: ['neck01', 'neck02', 'neck03', 'clavicle.L'], f: [1, 0.2, -0.2] }],
+    name: { de: 'Ohr zur Schulter', en: 'Ear to shoulder' },
+    cue: { de: 'Neig den Kopf sanft nach rechts. Lass die linke Schulter sinken. Nicht ziehen, nur halten.', en: "Gently tilt your head to the right. Let your left shoulder drop. Don't pull, just hold." },
+    keys: [ES, ES], period: 5, yaw: 15, side: 'L', mirrorYaw: true, hands: { R: hand([1, 0.3, 0], [0, -1, 0]) },
+    contacts: [['upperleg01.R', 0.8], ['upperleg01.L', 0.8]], anchor: 'root'
+  },
+  'down-dog': {
+    areas: ['full', 'hamstrings', 'calf', 'shoulder'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: false, secs: 45,
+    target: [{ b: ['upperleg02.L', 'upperleg02.R', 'lowerleg01.L', 'lowerleg01.R', 'lowerleg02.L', 'lowerleg02.R'], f: [0, 0, -1] }],
+    name: { de: 'Herabschauender Hund', en: 'Downward dog' },
+    cue: { de: 'Schieb die Hüfte nach oben und hinten. Drück die Hände in den Boden. Die Knie dürfen leicht gebeugt sein.', en: 'Push your hips up and back. Press your hands into the floor. Keep a soft bend in your knees.' },
+    keys: [DD, DD_B], period: 6, yaw: 80, hands: { L: FLOOR, R: FLOOR },
+    contacts: [['foot.R', 0.75], ['foot.L', 0.75], ['wrist.R', 0.25], ['wrist.L', 0.25]], anchor: 'foot.R'
+  },
+  'worlds-greatest': {
+    areas: ['full', 'hip', 'back'], equip: 'none', art: 'dynamic', pos: 'stand', level: 'medium', sided: true, secs: 60,
+    target: [{ b: ['pelvis.R', 'upperleg01.R', 'upperleg02.R'], f: [0, 0, 1] }],
+    name: { de: 'Beste Dehnung der Welt', en: "World's greatest stretch" },
+    cue: { de: 'Mach einen tiefen Ausfallschritt, beide Hände innen neben dem vorderen Fuß. Dreh dann den Arm zur Decke auf und schau ihm nach.', en: 'Step into a deep lunge, both hands inside your front foot. Then rotate your arm to the ceiling and follow it with your eyes.' },
+    keys: [WG_A, WG_C], period: 7, yaw: 60, side: 'L', mirrorYaw: true, hands: { R: FLOOR, L: hand([0, 0, 1], [0, -1, 0]) },
+    contacts: [['foot.L', 0.75], ['toe1-1.R', 0.25], ['wrist.R', 0.25]], anchor: 'foot.L'
+  },
+  'quad-stand': {
+    areas: ['thigh'], equip: 'none', art: 'static', pos: 'stand', level: 'easy', sided: true, secs: 30,
+    target: [{ b: ['upperleg01.L', 'upperleg02.L'], f: [0, 0, 1] }],
+    name: { de: 'Oberschenkel-Vorderseite im Stehen', en: 'Standing quad stretch' },
+    cue: { de: 'Steh auf einem Bein. Zieh die Ferse zum Gesäß. Halte die Knie nebeneinander.', en: 'Stand on one leg. Pull your heel toward your glutes. Keep your knees together.' },
+    keys: [SQS, SQS], period: 5, yaw: 70, side: 'L', mirrorYaw: true, grip: ['L'],
+    contacts: [['foot.R', 0.75]], anchor: 'foot.R'
+  },
+  'figure-four': {
+    areas: ['hip'], equip: 'none', art: 'static', pos: 'lie', level: 'easy', sided: true, secs: 45,
+    target: [{ b: ['pelvis.L', 'upperleg01.L'], f: [1, 0, -0.4] }],
+    name: { de: 'Figur 4 liegend', en: 'Supine figure four' },
+    cue: { de: 'Leg dich auf den Rücken, Füße aufgestellt. Leg den linken Knöchel aufs rechte Knie. Lass das linke Knie locker nach außen sinken.', en: 'Lie on your back, feet flat. Rest your left ankle on your right knee. Let your left knee gently drop outward.' },
+    keys: [F4, F4_B], period: 6, yaw: 40, camUp: 12, hands: { L: FLOOR, R: FLOOR }, side: 'L', mirrorYaw: true, contacts: [['spine02', 1.0], ['root', 1.1], ['head', 0.9], ['foot.R', 0.75]], anchor: 'root'
+  }
+});
