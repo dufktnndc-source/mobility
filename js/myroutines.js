@@ -6,7 +6,7 @@ import { ROUTINES, minutes } from './routines.js';
 import { startWorkout } from './player.js';
 
 const L = {
-  de: { ex: 'Übungen', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', edit: 'Routine bearbeiten',
+  de: { ex: 'Übungen', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', startN: n => `${n} starten`, edit: 'Routine bearbeiten',
     nameL: 'Name', newName: 'Neue Routine', add: 'Übung hinzufügen', restL: 'Pause zwischen Übungen', save: 'Speichern', del: 'Routine löschen',
     reset: 'Daily zurücksetzen', delQ: n => `„${n}“ wirklich löschen?`, resetQ: 'Daily auf die ursprünglichen Übungen zurücksetzen?',
     both: 'beide Seiten · pro Seite', onlyL: 'nur links', onlyR: 'nur rechts', art: { static: 'Statisch', dynamic: 'Dynamisch' },
@@ -15,7 +15,7 @@ const L = {
     toR: 'Zu Routine hinzufügen', addB: 'Hinzufügen', added: n => `Zu ${n} hinzugefügt`, saved: 'Gespeichert', needEx: 'Füg mindestens eine Übung hinzu',
     perSide: 'pro Seite', bothShort: 'beide Seiten', empty: 'Noch keine Übungen. Tipp auf „Übung hinzufügen“.', remove: 'Entfernen', move: 'Verschieben', back: 'Zurück',
     area: { hip: 'Hüfte', hamstrings: 'Beinbeuger', thigh: 'Oberschenkel', calf: 'Waden & Füße', back: 'Rücken', shoulder: 'Schultern', neck: 'Nacken', chest: 'Brust', arms: 'Arme & Handgelenke', full: 'Ganzkörper' } },
-  en: { ex: 'exercises', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', edit: 'Edit routine',
+  en: { ex: 'exercises', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', startN: n => `Start ${n}`, edit: 'Edit routine',
     nameL: 'Name', newName: 'New routine', add: 'Add exercise', restL: 'Rest between exercises', save: 'Save', del: 'Delete routine',
     reset: 'Reset Daily', delQ: n => `Delete “${n}”?`, resetQ: 'Reset Daily to its original exercises?',
     both: 'both sides · per side', onlyL: 'left only', onlyR: 'right only', art: { static: 'Static', dynamic: 'Dynamic' },
@@ -93,22 +93,28 @@ function itemSub(it) {
 const itemDur = it => it.mode === 'reps' ? `${it.reps}×` : fmt(it.secs);
 
 // ---------- home ----------
+let sel = localStorage.getItem('mob-sel') || 'daily';
+const selR = () => byId(sel) || getDaily();
 function renderHome() {
   const d = getDaily(), T = t();
   window.dailyInfo = { n: new Set(d.items.map(it => it.id)).size, min: mins(d) };
-  const tiles = document.querySelector('#v-home .tiles'); if (!tiles) return;
-  const tile = r => `<button class="tile" data-rt="${r.id}"><i class="th"${r.id === 'daily' ? '' : ` style="background-image:url(${thumb(r)});background-size:88%"`}></i><div><b>${esc(r.name)}</b><span>${countTxt(r)}</span></div></button>`;
-  const list = all();
-  tiles.classList.toggle('strip', list.length + 1 > 4);
-  tiles.innerHTML = list.map(tile).join('') + `<button class="tile add" data-rt-new><i class="pl">${I.plus}</i><div><b>${T.newName}</b></div></button>`;
-  const sb = $('start-daily'); sb.disabled = !d.items.length;
+  const box = $('rg-list'); if (!box) return;
+  const r = selR(); sel = r.id;
+  const exs = r => [...new Set(r.items.map(it => it.id))].map(exName).join(' · ');
+  box.innerHTML = all().map(x => `<button class="rg-it${x.id === sel ? ' on' : ''}" data-rt="${x.id}"><b>${esc(x.name)}</b><small>${x.id === sel ? `${mins(x)} ${T.min} · ${countTxt(x)}` : `${mins(x)} ${T.min}`}</small>${x.id === sel ? `<p>${esc(exs(x))}</p>` : ''}</button>`).join('')
+    + `<button class="rg-new" data-rt-new>${I.plus}<span>${T.newName}</span></button>`;
+  const fig = document.querySelector('#v-home .rg-fig');
+  if (fig) fig.style.backgroundImage = `url(${r.builtin ? 'figure/hero.png' : thumb(r)})`;
+  const sb = $('start-daily'); sb.disabled = !r.items.length;
+  $('rg-go-t').textContent = T.startN(r.name);
+  $('rg-edit').setAttribute('aria-label', T.edit);
 }
 
 // ---------- routine screen ----------
-let cur = null, draft = null, editing = false;
+let cur = null, draft = null, editing = false, direct = false;
 const rt = () => $('rt');
 function openRoutine(id, edit = false) {
-  cur = id; const r = id ? byId(id) : { id: 'r' + Date.now().toString(36), name: '', rest: 15, items: [], fresh: true };
+  cur = id; direct = !!(edit && id); const r = id ? byId(id) : { id: 'r' + Date.now().toString(36), name: '', rest: 15, items: [], fresh: true };
   if (!r) return;
   editing = edit || !id; draft = editing ? JSON.parse(JSON.stringify(r)) : null; if (!id) cur = r.id;
   rt().hidden = false; document.body.style.overflow = 'hidden'; rt().scrollTop = 0;
@@ -251,7 +257,8 @@ window.openAddToRoutine = openAdd;
 // ---------- events ----------
 document.addEventListener('click', ev => {
   const x = ev.target;
-  const tile = x.closest('#v-home [data-rt]'); if (tile) return openRoutine(tile.dataset.rt);
+  const tile = x.closest('#v-home [data-rt]'); if (tile) { const id = tile.dataset.rt; if (id === sel) return openRoutine(id); sel = id; localStorage.setItem('mob-sel', id); return renderHome(); }
+  if (x.closest('#rg-edit')) return openRoutine(selR().id, true);
   if (x.closest('#v-home [data-rt-new]')) return openRoutine(null, true);
   if (x.closest('#rt-sheet')) {
     if (x.id === 'rt-sheet') { const s = $('rt-sheet'); s.classList.remove('on'); setTimeout(() => { s.hidden = true; }, 220); dIt = null; addReq = null; return; }
@@ -277,8 +284,8 @@ document.addEventListener('click', ev => {
     const T = t();
     if (a === 'close') return closeRoutine();
     if (a === 'start') { const r = byId(cur); if (r?.items.length) startWorkout(workout(r)); return; }
-    if (a === 'edit') { editing = true; draft = JSON.parse(JSON.stringify(byId(cur))); return renderRoutine(); }
-    if (a === 'cancel') { if (draft?.fresh) return closeRoutine(); editing = false; draft = null; return renderRoutine(); }
+    if (a === 'edit') { direct = false; editing = true; draft = JSON.parse(JSON.stringify(byId(cur))); return renderRoutine(); }
+    if (a === 'cancel') { if (draft?.fresh || direct) return closeRoutine(); editing = false; draft = null; return renderRoutine(); }
     if (a === 'pick') return openPicker();
     if (a === 'rm') { readName(); draft.items.splice(k, 1); return renderRoutine(); }
     if (a === 'dur') { readName(); return openDur(k); }
@@ -287,7 +294,7 @@ document.addEventListener('click', ev => {
       readName();
       if (!draft.items.length) return window.toast?.(T.needEx);
       if (!draft.name) draft.name = T.newName;
-      delete draft.fresh; save(draft); editing = false; draft = null; renderRoutine(); return window.toast?.(T.saved);
+      if (draft.fresh) { sel = draft.id; localStorage.setItem('mob-sel', sel); } delete draft.fresh; save(draft); editing = false; draft = null; renderRoutine(); return window.toast?.(T.saved);
     }
     if (a === 'del') { if (confirm(T.delQ(draft.name || byId(cur).name))) { data.list = data.list.filter(r => r.id !== cur); persist(); renderHome(); closeRoutine(); } return; }
     if (a === 'reset') { if (confirm(T.resetQ)) { delete data.daily; persist(); renderHome(); editing = false; draft = null; renderRoutine(); } return; }
@@ -299,6 +306,6 @@ document.addEventListener('pointermove', dragMove);
 document.addEventListener('pointerup', dragEnd);
 document.addEventListener('pointercancel', dragEnd);
 
-$('start-daily').onclick = () => { const d = getDaily(); if (d.items.length) startWorkout(workout(d)); };
+$('start-daily').onclick = () => { const r = selR(); if (r.items.length) startWorkout(workout(r)); };
 window.renderRoutines = () => { renderHome(); if (!rt().hidden) { readName(); renderRoutine(); } if (!$('rt-pick').hidden) renderPicker(); if (!$('rt-sheet').hidden) { if (dIt) renderDur(); else if (addReq) renderAdd(); } };
 renderHome(); window.rerender?.();
