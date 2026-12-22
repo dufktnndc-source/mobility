@@ -194,6 +194,36 @@ nav button[aria-current=page]{color:var(--cream)}
 .hero h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.on{border-color:var(--cream)}
+/* Accounts */
+#auth{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(var(--safe-t) + 12px) 20px calc(var(--safe-b) + 24px)}
+#auth[hidden]{display:none}#auth.busy{pointer-events:none}#auth.busy .au-big.amb{opacity:.6}
+#auth-body{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.au-form{display:flex;flex-direction:column;flex:1}
+.au-top{height:48px;display:flex;align-items:center;margin-left:-8px}
+.au-h{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:10px}
+.au-p{font-size:14px;color:var(--muted);margin-top:8px}
+.au-f{display:block;background:var(--card);border-radius:18px;padding:12px 16px;margin-top:10px;position:relative}
+.au-form .au-f:first-child{margin-top:22px}
+.au-f .kick{font-size:10px;display:block}
+.au-f input{width:100%;background:none;border:0;outline:0;color:var(--cream);font:600 17px/1.4 Manrope,system-ui,sans-serif;margin-top:4px;padding:0;padding-right:36px}
+.au-eye{position:absolute;right:12px;top:50%;margin-top:-18px;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}.au-eye svg{width:20px;height:20px}
+.au-hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}.au-hint.c{text-align:center;margin-top:14px}
+.au-hint button{color:var(--beige);font-weight:700;text-decoration:underline;font-size:12px}
+.au-err{background:color-mix(in srgb,#E58A7A 14%,transparent);color:#F2B3A8;border-radius:14px;padding:10px 14px;font-size:13px;margin-top:12px}
+.au-link{color:var(--muted);font-weight:600;font-size:14px;padding:12px;align-self:center}.au-link.r{align-self:flex-end;color:var(--beige);font-weight:700;padding:12px 0}
+.au-bot{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:10px}
+.au-big{height:54px;border-radius:99px;font-weight:800;font-size:16px;width:100%}.au-big.amb{background:var(--accent);color:var(--bg)}.au-big.ghost{border:1px solid var(--line)}
+#auth.wel #auth-body{position:relative}
+.au-wel{text-align:center;margin-top:28px}.au-logo svg{width:64px;height:64px}.au-name{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:8px}.au-tag{color:var(--muted);font-size:15px}
+.au-fig{flex:1;min-height:200px;margin:18px 10px 0;background:url(figure/hero.png) center/contain no-repeat}
+.au-pp h3{font-size:15px;margin-top:20px}.au-pp p{font-size:14px;line-height:1.6;color:var(--beige);margin-top:4px}
+#set-acc{margin-bottom:24px}#set-acc h3{margin-top:18px}
+.acc{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:16px}
+.acc-av{font-style:normal;flex:none;width:48px;height:48px;border-radius:99px;background:var(--line);display:grid;place-items:center;font-size:20px;font-weight:800;color:var(--beige)}
+.acc b{display:block;font-size:16px}.acc span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.acc-st{display:flex!important;align-items:center;gap:6px;margin-top:2px}.acc-st i{width:7px;height:7px;border-radius:9px;background:var(--beige)}.acc-st.offline i{background:var(--muted)}
+.acc-btns{display:flex;gap:8px;margin-top:8px}.pal-b{flex:1;height:46px;border:1px solid var(--line);border-radius:14px;font-size:14px;font-weight:700}.pal-b.del{color:#E58A7A}
+.set-pp{color:var(--beige);font-weight:700;font-size:14px;margin-top:18px;padding:8px 0}
 /* Progress */
 .pg-h{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
 .pg-big{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
@@ -314,6 +344,7 @@ button.rt-dur{min-height:32px}
 <main id="v-prog" class="view" hidden><div id="prog"></div></main>
 <main id="v-set" class="view set" hidden>
   <h1 data-i="tabSet">Einstellungen</h1>
+  <div id="set-acc"></div>
   <h3 data-i="langLabel">Sprache</h3>
   <div class="pals">
     <button class="pal" data-l="de"><div><b>Deutsch</b></div></button>
@@ -325,6 +356,7 @@ button.rt-dur{min-height:32px}
     <button class="pal" data-snd="fx"><div><b data-i="sndFx">Nur Effekte</b><span data-i="sndFxS">Signaltöne vor Start und Ende</span></div></button>
     <button class="pal" data-snd="all"><div><b data-i="sndAll">Effekte und Musik</b><span data-i="sndAllS">Signaltöne und ruhige Hintergrundmusik</span></div></button>
   </div>
+  <button class="set-pp" id="set-privacy" data-au="privacy">Datenschutz</button>
 </main>
 
 <nav id="nav">
@@ -382,7 +414,7 @@ function render(){
   const snd=store.get('mob-sound','all');document.querySelectorAll('[data-snd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snd===snd));
   const h=now.getHours();
   window.renderRoutines?.();
-  window.renderLib?.();window.renderProgress?.();
+  window.renderLib?.();window.renderProgress?.();window.renderAccount?.();
   $('#greet').textContent=(h<11?t.morning:h<18?t.day:t.evening)+'.';
   $('#date').textContent=now.toLocaleDateString(t.locale,{weekday:'long',day:'numeric',month:'long'});
   const wd=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-wd);
@@ -419,5 +451,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 <div id="rt-sheet" hidden><div class="ex-sheet-in"><div class="ex-handle"></div><div id="rt-sheet-body"></div></div></div>
 <script type="module" src="js/myroutines.js"></script>
 <script type="module" src="js/progress.js"></script>
+<section id="auth" role="dialog" aria-modal="true" hidden><div id="auth-body"></div></section>
+<script type="module" src="js/account.js"></script>
 </body>
 </html>
