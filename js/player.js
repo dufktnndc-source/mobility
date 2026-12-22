@@ -1,7 +1,6 @@
 // Workout player: animated figure, timer or rep counter, rest phases, controls.
 import { FigureView } from './figure.js';
 import { EXERCISES, forSide } from './exercises.js';
-import { ROUTINES, minutes } from './routines.js';
 import { chime } from './sound.js';
 import { Music } from './music.js';
 
@@ -141,9 +140,4 @@ const DEMO = { rest: 10, steps: [{ id: 'lunge-reach', mode: 'time', secs: 30 }, 
 window.startWorkout = startWorkout;
 const fromHash = () => { if (location.hash === '#demo') startWorkout(DEMO); };
 
-// Home screen: Daily routine
-const daily = ROUTINES.daily;
-window.dailyInfo = { n: daily.count, min: minutes(daily) };
-window.rerender?.();
-for (const id of ['start-daily', 'tile-daily']) { const b = document.getElementById(id); if (b) { b.disabled = false; b.onclick = () => startWorkout(daily); } }
 addEventListener('hashchange', fromHash); fromHash();

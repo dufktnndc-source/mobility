@@ -143,6 +143,7 @@ function openDetail(id) {
   $('exd-cue').textContent = e.cue[lang()];
   $('exd-dur').textContent = T.dur; $('exd-per').textContent = e.sided ? T.perSide : T.total;
   $('exd-try').innerHTML = `${T.tryIt}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+  $('exd-add').setAttribute('aria-label', lang() === 'en' ? 'Add to routine' : 'Zu Routine hinzufügen');
   setDetailFav();
   const secs = durs[id] || e.secs || 45;
   wheelIdx = Math.max(0, STEPS.findIndex(s => s >= secs));
@@ -209,6 +210,7 @@ $('exd-try').onclick = () => {
   if (fig) fig.playing = false;
   startWorkout({ name: name(e), rest: 15, steps }).then(() => {});
 };
+$('exd-add').onclick = () => { if (!cur) return; wheelEnd(); window.openAddToRoutine?.({ id: cur.id, secs: STEPS[wheelIdx] }); };
 // resume the detail animation when the player closes
 new MutationObserver(() => { if ($('player').hidden && cur && fig) fig.playing = true; }).observe($('player'), { attributes: true, attributeFilter: ['hidden'] });
 

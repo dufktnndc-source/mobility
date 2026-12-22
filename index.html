@@ -78,7 +78,7 @@ nav button[aria-current=page]{color:var(--cream)}
 .pal{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r);padding:14px;text-align:left;border:2px solid transparent}
 .pal[aria-pressed=true]{border-color:var(--beige)}
 .pal div{flex:1}.pal b{display:block}.pal span{font-size:12px;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translate(-50%,20px);opacity:0;background:var(--cream);color:var(--bg);font-weight:700;font-size:14px;padding:10px 18px;border-radius:99px;transition:.25s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translate(-50%,20px);opacity:0;background:var(--cream);color:var(--bg);font-weight:700;font-size:14px;padding:10px 18px;border-radius:99px;transition:.25s;pointer-events:none;z-index:40;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---- workout player ---- */
@@ -188,6 +188,67 @@ nav button[aria-current=page]{color:var(--cream)}
 #exd-try{margin-top:12px;width:100%;height:54px;border-radius:99px;background:var(--cream);color:var(--bg);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
 #exd-try svg{width:20px;height:20px}
 @media(max-height:700px){.exd-wheel,#exd-wheel{height:160px}#exd-wheel{padding:60px 0}.exd-wheel::before{top:60px}}
+/* Own routines */
+.tiles.strip{display:flex;overflow-x:auto;margin-right:-20px;padding-right:20px;scrollbar-width:none}.tiles.strip::-webkit-scrollbar{display:none}
+.tiles.strip .tile{flex:0 0 158px}
+.tile .th{background-size:80%}
+#rt,#rt-pick{position:fixed;inset:0;z-index:14;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--safe-t) + 8px) 20px 0}
+#rt-pick{z-index:16}
+#rt[hidden],#rt-pick[hidden],#rt-sheet[hidden]{display:none}
+#rt-body,#rt-pick-body{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.rt-top{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:10px}
+.rt-ib{width:40px;height:40px;display:grid;place-items:center;color:var(--cream)}.rt-ib:first-child{margin-left:-10px}.rt-ib:last-child{margin-right:-10px}.rt-ib svg{width:22px;height:22px}
+.rt-tl{font-weight:700;color:var(--beige);font-size:15px}
+.rt-h{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:6px;overflow-wrap:anywhere}
+.rt-meta{color:var(--muted);font-size:13px;font-weight:600;margin-top:8px}
+.rt-list{display:grid;gap:8px;margin-top:18px}
+.rt-row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;background:var(--card);border-radius:16px;position:relative;transition:transform .15s}
+.rt-row.drag{transition:none;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#1F3158}
+.rt-th{width:52px;height:52px;border-radius:12px;background:#132241 center/88% no-repeat;flex:none}
+.rt-nm{flex:1}.rt-nm b{display:block;font-size:14px;line-height:1.25}.rt-nm span{font-size:12px;color:var(--muted)}
+.rt-dur{font-weight:600;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;flex:none;font-variant-numeric:tabular-nums}
+button.rt-dur{min-height:32px}
+.rt-hdl{color:var(--muted);flex:none;width:30px;height:40px;display:grid;place-items:center;touch-action:none;cursor:grab;margin-right:-4px}.rt-hdl svg{width:20px;height:20px}
+.rt-rm{width:28px;height:28px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);flex:none}.rt-rm svg{width:14px;height:14px}
+.rt-addrow{display:flex;align-items:center;gap:12px;padding:14px;border:1px dashed var(--line);border-radius:16px;color:var(--beige);font-weight:700;font-size:14px;width:100%}.rt-addrow svg{width:20px;height:20px}
+.rt-empty{color:var(--muted);font-size:14px;margin-top:8px}
+.rt-name{display:block;border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.rt-name input{display:block;width:100%;background:none;border:0;outline:0;color:var(--cream);font:inherit;font-size:22px;font-weight:800;margin-top:2px;padding:0}
+.rt-name input::placeholder{color:var(--muted)}
+.rt-pause{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:14px 4px;border-top:1px solid var(--line);font-size:14px}
+.rt-step{display:flex;align-items:center;gap:10px}.rt-step button{width:34px;height:34px;border:1px solid var(--line);border-radius:99px;color:var(--beige);font-size:18px}.rt-step b{min-width:40px;text-align:center}
+.rt-bot,.rt-pbot{position:sticky;bottom:0;margin-top:auto;padding:24px 0 calc(var(--safe-b) + 16px);background:linear-gradient(transparent,var(--bg) 28%);text-align:center}
+.rt-cta{width:100%;height:54px;justify-content:center;font-size:16px}
+.rt-save{width:100%;height:54px;border-radius:99px;background:var(--cream);color:var(--bg);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+.rt-save:disabled{opacity:.45}
+.rt-del{color:var(--muted);font-size:13px;font-weight:600;margin-top:10px;min-height:32px}
+.rt-chips{margin-top:12px}
+.rt-pc{border:1.5px solid transparent}.rt-pc.on{border-color:var(--cream)}
+.rt-ck{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:99px;border:1.5px solid var(--line);display:grid;place-items:center;padding:0!important}
+.rt-pc.on .rt-ck{background:var(--cream);border-color:var(--cream);color:var(--bg)}.rt-ck svg{width:15px;height:15px}
+#rt-pick .ex-grid{padding-bottom:4px}
+#rt-sheet{position:fixed;inset:0;z-index:30;background:rgba(8,14,28,0);transition:background .2s}#rt-sheet.on{background:rgba(8,14,28,.55)}
+#rt-sheet.on .ex-sheet-in{transform:none}
+.rt-sh{font-size:20px;font-weight:800}.rt-sp{color:var(--muted);font-size:13px;margin-top:4px}
+.rt-seg{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px;margin-top:12px}
+.rt-seg button{flex:1;height:36px;border-radius:99px;font-size:13px;font-weight:700;color:var(--muted)}
+.rt-seg button[aria-pressed=true]{background:var(--cream);color:var(--bg)}
+.rt-wheel{width:100%;height:160px;margin-top:8px}.rt-wheel::before{top:60px}
+#rt-wheel{height:160px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:60px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);overscroll-behavior:contain}
+#rt-wheel::-webkit-scrollbar{display:none}
+#rt-wheel div{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:34px;font-weight:200;color:var(--beige);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#rt-sheet .rt-save{margin-top:16px}
+.rt-opts{display:grid;gap:8px;margin-top:12px;max-height:46vh;overflow-y:auto}
+.rt-opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;text-align:left;width:100%}
+.rt-opt.on{border-color:var(--cream)}
+.rt-oth{width:40px;height:40px;border-radius:11px;background:var(--bg) center/80% no-repeat;flex:none;display:grid;place-items:center;color:var(--beige)}.rt-oth svg{width:20px;height:20px}
+.rt-opt span{flex:1}.rt-opt b{display:block;font-size:15px}.rt-opt small{font-size:12px;color:var(--muted)}
+.rt-onew{border-style:dashed}.rt-onew b{color:var(--beige)}
+.rt-ock{width:26px;height:26px;border-radius:99px;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
+.rt-opt.on .rt-ock{background:var(--cream);border-color:var(--cream);color:var(--bg)}.rt-ock svg{width:15px;height:15px}
+.exd-btns{display:flex;gap:10px;margin-top:12px;flex:none}
+.exd-btns #exd-try{margin-top:0;flex:1;width:auto}
+#exd-add{width:54px;height:54px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--cream)}#exd-add svg{width:22px;height:22px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -220,8 +281,6 @@ nav button[aria-current=page]{color:var(--cream)}
   </div>
   <div class="sec"><h3 data-i="myRoutines">Meine Routinen</h3></div>
   <div class="tiles">
-    <button class="tile" id="tile-daily"><i class="th"></i><div><b>Daily</b><span id="daily-count">0 Übungen</span></div></button>
-    <button class="tile add soon-btn"><i class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><div><b data-i="newRoutine">Neue Routine</b></div></button>
   </div>
 </main>
 
@@ -296,10 +355,10 @@ function render(){
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   const snd=store.get('mob-sound','all');document.querySelectorAll('[data-snd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snd===snd));
   const h=now.getHours();
+  window.renderRoutines?.();
   const di=window.dailyInfo;
   $('#daily-sub').textContent=di?t.dailySub:t.noEx;
   $('#daily-meta').textContent=di?`${di.n} ${t.ex} · ${di.min} Min`:t.dailyMeta;
-  $('#daily-count').textContent=`${di?di.n:0} ${t.ex}`;
   window.renderLib?.();
   $('#greet').textContent=(h<11?t.morning:h<18?t.day:t.evening)+'.';
   $('#date').textContent=now.toLocaleDateString(t.locale,{weekday:'long',day:'numeric',month:'long'});
@@ -328,9 +387,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
   <h2 id="exd-name"></h2>
   <p id="exd-cue"></p>
   <div class="exd-row"><div><div class="kick" id="exd-dur"></div><small id="exd-per"></small></div><div class="exd-wheel"><div id="exd-wheel"></div></div></div>
-  <button id="exd-try"></button>
+  <div class="exd-btns"><button id="exd-try"></button><button id="exd-add" aria-label="Zu Routine hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 </div></section>
 <script type="module" src="js/player.js"></script>
 <script type="module" src="js/library.js"></script>
+<section id="rt" hidden aria-modal="true" role="dialog"><div id="rt-body"></div></section>
+<section id="rt-pick" hidden aria-modal="true" role="dialog"><div id="rt-pick-body"></div></section>
+<div id="rt-sheet" hidden><div class="ex-sheet-in"><div class="ex-handle"></div><div id="rt-sheet-body"></div></div></div>
+<script type="module" src="js/myroutines.js"></script>
 </body>
 </html>
