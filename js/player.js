@@ -1,3 +1,4 @@
+import { logWorkout } from './progress.js';
 // Workout player: animated figure, timer or rep counter, rest phases, controls.
 import { FigureView } from './figure.js';
 import { EXERCISES, forSide } from './exercises.js';
@@ -103,6 +104,7 @@ function finish() {
   const t = S[lang()], min = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
   $('player').classList.remove('resting'); $('pl-rest').hidden = true;
   $('pl-run').hidden = true; $('pl-run').style.display = 'none'; $('pl-done').hidden = false;
+  logWorkout(W.name, (Date.now() - startedAt) / 1000);
   $('pl-done-h').textContent = t.done; $('pl-done-p').textContent = t.doneP(min); $('pl-done-b').textContent = t.close;
   [...$('pl-segs').children].forEach(s => s.style.setProperty('--p', '100%'));
 }

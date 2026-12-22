@@ -206,6 +206,30 @@ nav button[aria-current=page]{color:var(--cream)}
 .rg-ed{flex:none;width:54px;height:54px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;color:var(--beige)}
 .rg-ed svg{width:20px;height:20px}
 .rg-go{flex:1;justify-content:center;height:54px}
+/* Progress */
+.pg-h{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.pg-big{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
+.pg-big b{font-size:80px;font-weight:200;letter-spacing:-.06em;line-height:.85;color:var(--beige)}
+.pg-big span{font-size:15px;color:var(--muted);line-height:1.3;padding-bottom:4px}
+.pg-empty{font-size:13px;color:var(--muted);margin-top:12px;max-width:280px}
+.pg-mon{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.pg-mon b{font-size:17px;font-weight:800}
+.pg-mon div{display:flex;gap:4px}.pg-mon button{width:38px;height:38px;display:grid;place-items:center;color:var(--muted);border-radius:99px}
+.pg-mon button svg{width:20px;height:20px}.pg-mon button:disabled{opacity:.3}
+.pg-wd,.pg-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.pg-wd{margin-top:10px}.pg-wd i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pg-cal{margin-top:6px;row-gap:4px}.pg-cal i,.pg-cal button{font-style:normal;position:relative;width:40px;height:40px;margin:auto;display:grid;place-items:center;font-size:13px;color:var(--muted);border-radius:99px}
+.pg-cal .d{background:var(--card);color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--beige)}
+.pg-cal .t{box-shadow:inset 0 0 0 1.5px var(--cream);color:var(--cream);font-weight:800}
+.pg-cal .t.d{background:var(--accent);color:var(--bg);box-shadow:none}
+.pg-cal .f{opacity:.45}
+.pg-cal .p:after{content:"";position:absolute;left:50%;bottom:-5px;width:4px;height:4px;margin-left:-2px;border-radius:9px;background:var(--cream)}
+.pg-day{margin-top:20px;background:var(--card);border-radius:20px;padding:14px 16px}
+.pg-row{display:flex;align-items:baseline;gap:10px;padding:8px 0 2px}.pg-row b{flex:1;font-size:16px}.pg-row span{font-size:12px;color:var(--muted)}.pg-row em{font-style:normal;font-weight:700;color:var(--beige);font-size:14px;min-width:54px;text-align:right}
+.pg-none{font-size:13px;color:var(--muted);margin-top:6px}
+.pg-stats{display:flex;border-bottom:1px solid var(--line);margin-top:18px;padding-bottom:16px}
+.pg-stats div{flex:1}.pg-stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.pg-stats span{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
 /* Own routines */
 .tiles.strip{display:flex;overflow-x:auto;margin-right:-20px;padding-right:20px;scrollbar-width:none}.tiles.strip::-webkit-scrollbar{display:none}
 .tiles.strip .tile{flex:0 0 158px}
@@ -288,7 +312,7 @@ button.rt-dur{min-height:32px}
 </main>
 
 <main id="v-lib" class="view" hidden><div id="lib"></div></main>
-<main id="v-prog" class="view soon" hidden><h1 data-i="tabProg">Fortschritt</h1><p data-i="progSoon">Hier siehst du bald deinen Fortschritt.</p></main>
+<main id="v-prog" class="view" hidden><div id="prog"></div></main>
 <main id="v-set" class="view set" hidden>
   <h1 data-i="tabSet">Einstellungen</h1>
   <h3 data-i="langLabel">Sprache</h3>
@@ -359,7 +383,7 @@ function render(){
   const snd=store.get('mob-sound','all');document.querySelectorAll('[data-snd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snd===snd));
   const h=now.getHours();
   window.renderRoutines?.();
-  window.renderLib?.();
+  window.renderLib?.();window.renderProgress?.();
 }
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1600)}
 
@@ -391,5 +415,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 <section id="rt-pick" hidden aria-modal="true" role="dialog"><div id="rt-pick-body"></div></section>
 <div id="rt-sheet" hidden><div class="ex-sheet-in"><div class="ex-handle"></div><div id="rt-sheet-body"></div></div></div>
 <script type="module" src="js/myroutines.js"></script>
+<script type="module" src="js/progress.js"></script>
 </body>
 </html>
