@@ -1,12 +1,12 @@
 // Own routines: home tiles, routine screen (view + edit), exercise picker, duration sheet, "add to routine" sheet.
-// Stored in localStorage 'mob-routines': { daily?: Routine, list: Routine[] }.
+// Stored in localStorage 'mob-routines': { list: Routine[] }. New users start with no routine.
 // Routine = { id, name, rest, items: [{ id, mode: 'time'|'reps', secs, reps, sides: 'both'|'L'|'R' }] }
 import { EXERCISES } from './exercises.js';
 import { ROUTINES, minutes } from './routines.js';
 import { startWorkout } from './player.js';
 
 const L = {
-  de: { ex: 'Übungen', ex1: 'Übung', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', dailySub: 'Hüfte · Beinbeuger · Sprunggelenk', edit: 'Routine bearbeiten',
+  de: { ex: 'Übungen', ex1: 'Übung', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', firstH: 'Deine erste Routine', firstS: 'Stell dir deine Übungen zusammen. Dauer und Reihenfolge bestimmst du.', createR: 'Routine erstellen', edit: 'Routine bearbeiten',
     nameL: 'Name', newName: 'Neue Routine', add: 'Übung hinzufügen', restL: 'Pause zwischen Übungen', save: 'Speichern', del: 'Routine löschen',
     reset: 'Daily zurücksetzen', delQ: n => `„${n}“ wirklich löschen?`, resetQ: 'Daily auf die ursprünglichen Übungen zurücksetzen?',
     both: 'beide Seiten · pro Seite', onlyL: 'nur links', onlyR: 'nur rechts', art: { static: 'Statisch', dynamic: 'Dynamisch' },
@@ -15,7 +15,7 @@ const L = {
     toR: 'Zu Routine hinzufügen', addB: 'Hinzufügen', added: n => `Zu ${n} hinzugefügt`, saved: 'Gespeichert', needEx: 'Füg mindestens eine Übung hinzu',
     perSide: 'pro Seite', bothShort: 'beide Seiten', empty: 'Noch keine Übungen. Tipp auf „Übung hinzufügen“.', remove: 'Entfernen', move: 'Verschieben', back: 'Zurück',
     area: { hip: 'Hüfte', hamstrings: 'Beinbeuger', thigh: 'Oberschenkel', calf: 'Waden & Füße', back: 'Rücken', shoulder: 'Schultern', neck: 'Nacken', chest: 'Brust', arms: 'Arme & Handgelenke', full: 'Ganzkörper' } },
-  en: { ex: 'exercises', ex1: 'exercise', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', dailySub: 'Hips · hamstrings · ankles', edit: 'Edit routine',
+  en: { ex: 'exercises', ex1: 'exercise', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', firstH: 'Your first routine', firstS: 'Put together your exercises. You choose length and order.', createR: 'Create routine', edit: 'Edit routine',
     nameL: 'Name', newName: 'New routine', add: 'Add exercise', restL: 'Rest between exercises', save: 'Save', del: 'Delete routine',
     reset: 'Reset Daily', delQ: n => `Delete “${n}”?`, resetQ: 'Reset Daily to its original exercises?',
     both: 'both sides · per side', onlyL: 'left only', onlyR: 'right only', art: { static: 'Static', dynamic: 'Dynamic' },
@@ -57,9 +57,15 @@ function itemsFromSteps(steps) {
   }
   return out;
 }
-const defaultDaily = () => ({ id: 'daily', name: 'Daily', rest: ROUTINES.daily.rest, items: itemsFromSteps(ROUTINES.daily.steps), builtin: true });
-const getDaily = () => data.daily ? { ...data.daily, builtin: true } : defaultDaily();
-const all = () => [getDaily(), ...data.list];
+const defaultDaily = () => ({ id: 'daily', name: 'Daily', rest: ROUTINES.daily.rest, items: itemsFromSteps(ROUTINES.daily.steps) });
+// One-time move: "Daily" used to be built in. For people who already used the app it becomes a normal routine of their own.
+(function migrate() {
+  if (data.daily) { data.list = [{ ...data.daily, id: 'daily', name: 'Daily' }, ...data.list.filter(r => r.id !== 'daily')]; delete data.daily; persist(); }
+  else if (!localStorage.getItem('mob-mig1') && !data.list.some(r => r.id === 'daily')
+    && ['mob-log', 'mob-fav', 'mob-dur', 'mob-sel', 'mob-sound', 'mob-lang', 'music', 'mob-routines'].some(k => localStorage.getItem(k) != null)) { data.list.unshift(defaultDaily()); persist(); }
+  try { localStorage.setItem('mob-mig1', '1'); } catch (e) {}
+})();
+const all = () => data.list;
 const byId = id => all().find(r => r.id === id);
 
 function steps(r) {
@@ -80,8 +86,7 @@ const metaTxt = r => `${countTxt(r)} · ${mins(r)} ${t().min}`;
 const thumb = r => r.items[0] ? `figure/thumbs/${r.items[0].id}.png` : '';
 function save(r) {
   const clean = { id: r.id, name: r.name, rest: r.rest, items: r.items.map(it => ({ ...it })) };
-  if (r.id === 'daily') data.daily = clean;
-  else { const k = data.list.findIndex(x => x.id === r.id); k < 0 ? data.list.push(clean) : (data.list[k] = clean); }
+  { const k = data.list.findIndex(x => x.id === r.id); k < 0 ? data.list.push(clean) : (data.list[k] = clean); }
   persist(); renderHome();
 }
 const exName = id => EXERCISES[id]?.name[lang()] || id;
@@ -93,24 +98,26 @@ function itemSub(it) {
 const itemDur = it => it.mode === 'reps' ? `${it.reps}×` : fmt(it.secs);
 
 // ---------- home ----------
-let sel = localStorage.getItem('mob-sel') || 'daily';
-const selR = () => byId(sel) || getDaily();
+let sel = localStorage.getItem('mob-sel') || '';
+const selR = () => byId(sel) || data.list[0] || null;
 function renderHome() {
-  const d = getDaily(), T = t();
-  window.dailyInfo = { n: new Set(d.items.map(it => it.id)).size, min: mins(d) };
+  const T = t();
   const tiles = document.querySelector('#v-home .tiles'); if (!tiles) return;
-  const r = selR(); sel = r.id;
-  const exs = [...new Set(r.items.map(it => it.id))].map(exName).join(' · ');
-  $('hero-name').textContent = r.name;
-  $('daily-sub').textContent = r.builtin ? T.dailySub : (exs || T.empty);
-  $('daily-meta').textContent = metaTxt(r);
-  document.querySelector('#v-home .hero .fig').style.backgroundImage = `url(${r.builtin ? 'figure/hero.png' : thumb(r)})`;
+  const r = selR(); sel = r ? r.id : '';
+  const hero = document.querySelector('#v-home .hero');
+  hero.classList.toggle('empty', !r);
+  $('hero-name').textContent = r ? r.name : T.firstH;
+  $('daily-sub').textContent = r ? ([...new Set(r.items.map(it => it.id))].map(exName).join(' · ') || T.empty) : T.firstS;
+  $('daily-meta').textContent = r ? metaTxt(r) : '';
+  hero.querySelector('.fig').style.backgroundImage = `url(${r && r.items[0] ? thumb(r) : 'figure/hero.png'})`;
   $('rg-edit').setAttribute('aria-label', T.edit);
-  const tile = x => `<button class="tile${x.id === sel ? ' on' : ''}" data-rt="${x.id}"><i class="th"${x.builtin ? '' : ` style="background-image:url(${thumb(x)});background-size:88%"`}></i><div><b>${esc(x.name)}</b><span>${countTxt(x)}</span></div></button>`;
+  const sb = $('start-daily');
+  sb.querySelector('span').textContent = r ? T.start : T.createR;
+  sb.disabled = !!r && !r.items.length;
+  const tile = x => `<button class="tile${x.id === sel ? ' on' : ''}" data-rt="${x.id}"><i class="th" style="${x.items[0] ? `background-image:url(${thumb(x)});` : ''}background-size:88%"></i><div><b>${esc(x.name)}</b><span>${countTxt(x)}</span></div></button>`;
   const list = all();
   tiles.classList.toggle('strip', list.length + 1 > 4);
   tiles.innerHTML = list.map(tile).join('') + `<button class="tile add" data-rt-new><i class="pl">${I.plus}</i><div><b>${T.newName}</b></div></button>`;
-  $('start-daily').disabled = !r.items.length;
 }
 
 // ---------- routine screen ----------
@@ -129,19 +136,19 @@ function renderRoutine(r = editing ? draft : byId(cur)) {
   const T = t();
   if (!editing) {
     $('rt-body').innerHTML = `<div class="rt-top"><button class="rt-ib" data-a="close" aria-label="${T.back}">${I.back}</button><span></span><button class="rt-ib" data-a="edit" aria-label="${T.edit}">${I.pen}</button></div>
-      <span class="kick">${r.builtin ? T.routine : T.mine}</span><h1 class="rt-h">${esc(r.name)}</h1>
+      <span class="kick">${T.mine}</span><h1 class="rt-h">${esc(r.name)}</h1>
       <p class="rt-meta">${metaTxt(r)} · ${r.rest} s ${T.pause}</p>
       <div class="rt-list">${r.items.length ? r.items.map((it, k) => row(it, k, false)).join('') : `<p class="rt-empty">${T.empty}</p>`}</div>
       <div class="rt-bot"><button class="play rt-cta" data-a="start"${r.items.length ? '' : ' disabled'}><span>${T.start}</span>${I.arrow}</button></div>`;
     return;
   }
   $('rt-body').innerHTML = `<div class="rt-top"><button class="rt-ib" data-a="cancel" aria-label="${T.back}">${I.back}</button><span class="rt-tl">${T.edit}</span><span class="rt-ib"></span></div>
-    <label class="rt-name"><span class="kick">${T.nameL}</span><input id="rt-name" maxlength="28" value="${esc(r.name)}" placeholder="${T.newName}" autocomplete="off"${r.builtin ? ' readonly' : ''}></label>
+    <label class="rt-name"><span class="kick">${T.nameL}</span><input id="rt-name" maxlength="28" value="${esc(r.name)}" placeholder="${T.newName}" autocomplete="off"></label>
     <div class="rt-list" id="rt-list">${r.items.map((it, k) => row(it, k, true)).join('')}
       <button class="rt-addrow" data-a="pick">${I.plus}<span>${T.add}</span></button></div>
     <div class="rt-pause"><span>${T.restL}</span><div class="rt-step"><button data-a="rest-" aria-label="−">−</button><b>${r.rest} s</b><button data-a="rest+" aria-label="+">+</button></div></div>
     <div class="rt-bot"><button class="rt-save" data-a="save">${T.save}</button>
-      ${r.fresh ? '' : `<button class="rt-del" data-a="${r.builtin ? 'reset' : 'del'}">${r.builtin ? T.reset : T.del}</button>`}</div>`;
+      ${r.fresh ? '' : `<button class="rt-del" data-a="del">${T.del}</button>`}</div>`;
 }
 function row(it, k, edit) {
   const T = t();
@@ -150,7 +157,7 @@ function row(it, k, edit) {
     <div class="rt-nm"><b>${esc(exName(it.id))}</b><span>${itemSub(it)}</span></div>
     ${edit ? `<button class="rt-dur" data-a="dur">${itemDur(it)}</button><span class="rt-hdl" aria-label="${T.move}">${I.hdl}</span>` : `<span class="rt-dur">${itemDur(it)}</span>`}</div>`;
 }
-function readName() { const n = $('rt-name'); if (n && draft && !draft.builtin) draft.name = n.value.trim(); }
+function readName() { const n = $('rt-name'); if (n && draft) draft.name = n.value.trim(); }
 
 // drag to reorder (handle only)
 let drag = null;
@@ -239,7 +246,7 @@ function openAdd(req) {
 }
 function renderAdd() {
   const T = t(), e = EXERCISES[addReq.id];
-  const opt = (r, on) => `<button class="rt-opt${on ? ' on' : ''}" data-to="${r.id}"><i class="rt-oth"${r.id === 'daily' ? ' style="background-image:url(figure/hero.png)"' : r.items[0] ? ` style="background-image:url(${thumb(r)})"` : ''}></i><span><b>${esc(r.name)}</b><small>${metaTxt(r)}</small></span><i class="rt-ock">${on ? I.chk : ''}</i></button>`;
+  const opt = (r, on) => `<button class="rt-opt${on ? ' on' : ''}" data-to="${r.id}"><i class="rt-oth"${r.items[0] ? ` style="background-image:url(${thumb(r)})"` : ''}></i><span><b>${esc(r.name)}</b><small>${metaTxt(r)}</small></span><i class="rt-ock">${on ? I.chk : ''}</i></button>`;
   $('rt-sheet-body').innerHTML = `<h3 class="rt-sh">${T.toR}</h3><p class="rt-sp">${esc(e.name[lang()])} · ${fmt(addReq.secs)}${e.sided ? ` ${T.perSide}, ${T.bothShort}` : ''}</p>
     <div class="rt-opts">${all().map(r => opt(r, addSel === r.id)).join('')}
     <button class="rt-opt rt-onew${addSel === 'new' ? ' on' : ''}" data-to="new"><i class="rt-oth">${I.plus}</i><span><b>${T.newName}</b></span><i class="rt-ock">${addSel === 'new' ? I.chk : ''}</i></button></div>
@@ -261,7 +268,7 @@ window.openAddToRoutine = openAdd;
 document.addEventListener('click', ev => {
   const x = ev.target;
   const tile = x.closest('#v-home [data-rt]'); if (tile) { const id = tile.dataset.rt; if (id === sel) return openRoutine(id); sel = id; localStorage.setItem('mob-sel', id); return renderHome(); }
-  if (x.closest('#rg-edit')) return openRoutine(selR().id, true);
+  if (x.closest('#rg-edit')) { const r = selR(); return r && openRoutine(r.id, true); }
   if (x.closest('#v-home [data-rt-new]')) return openRoutine(null, true);
   if (x.closest('#rt-sheet')) {
     if (x.id === 'rt-sheet') { const s = $('rt-sheet'); s.classList.remove('on'); setTimeout(() => { s.hidden = true; }, 220); dIt = null; addReq = null; return; }
@@ -300,7 +307,6 @@ document.addEventListener('click', ev => {
       if (draft.fresh) { sel = draft.id; localStorage.setItem('mob-sel', sel); } delete draft.fresh; save(draft); editing = false; draft = null; renderRoutine(); return window.toast?.(T.saved);
     }
     if (a === 'del') { if (confirm(T.delQ(draft.name || byId(cur).name))) { data.list = data.list.filter(r => r.id !== cur); persist(); renderHome(); closeRoutine(); } return; }
-    if (a === 'reset') { if (confirm(T.resetQ)) { delete data.daily; persist(); renderHome(); editing = false; draft = null; renderRoutine(); } return; }
   }
 });
 document.addEventListener('input', ev => { if (ev.target.id === 'rt-q') { pk.q = ev.target.value.trim(); renderPicker(true); } });
@@ -309,6 +315,6 @@ document.addEventListener('pointermove', dragMove);
 document.addEventListener('pointerup', dragEnd);
 document.addEventListener('pointercancel', dragEnd);
 
-$('start-daily').onclick = () => { const r = selR(); if (r.items.length) startWorkout(workout(r)); };
+$('start-daily').onclick = () => { const r = selR(); if (!r) return openRoutine(null, true); if (r.items.length) startWorkout(workout(r)); };
 window.renderRoutines = () => { renderHome(); if (!rt().hidden) { readName(); renderRoutine(); } if (!$('rt-pick').hidden) renderPicker(); if (!$('rt-sheet').hidden) { if (dIt) renderDur(); else if (addReq) renderAdd(); } };
 renderHome(); window.rerender?.();
