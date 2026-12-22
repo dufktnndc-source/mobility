@@ -6,7 +6,7 @@ import { ROUTINES, minutes } from './routines.js';
 import { startWorkout } from './player.js';
 
 const L = {
-  de: { ex: 'Übungen', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', dailySub: 'Hüfte · Beinbeuger · Sprunggelenk', edit: 'Routine bearbeiten',
+  de: { ex: 'Übungen', ex1: 'Übung', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', dailySub: 'Hüfte · Beinbeuger · Sprunggelenk', edit: 'Routine bearbeiten',
     nameL: 'Name', newName: 'Neue Routine', add: 'Übung hinzufügen', restL: 'Pause zwischen Übungen', save: 'Speichern', del: 'Routine löschen',
     reset: 'Daily zurücksetzen', delQ: n => `„${n}“ wirklich löschen?`, resetQ: 'Daily auf die ursprünglichen Übungen zurücksetzen?',
     both: 'beide Seiten · pro Seite', onlyL: 'nur links', onlyR: 'nur rechts', art: { static: 'Statisch', dynamic: 'Dynamisch' },
@@ -15,7 +15,7 @@ const L = {
     toR: 'Zu Routine hinzufügen', addB: 'Hinzufügen', added: n => `Zu ${n} hinzugefügt`, saved: 'Gespeichert', needEx: 'Füg mindestens eine Übung hinzu',
     perSide: 'pro Seite', bothShort: 'beide Seiten', empty: 'Noch keine Übungen. Tipp auf „Übung hinzufügen“.', remove: 'Entfernen', move: 'Verschieben', back: 'Zurück',
     area: { hip: 'Hüfte', hamstrings: 'Beinbeuger', thigh: 'Oberschenkel', calf: 'Waden & Füße', back: 'Rücken', shoulder: 'Schultern', neck: 'Nacken', chest: 'Brust', arms: 'Arme & Handgelenke', full: 'Ganzkörper' } },
-  en: { ex: 'exercises', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', dailySub: 'Hips · hamstrings · ankles', edit: 'Edit routine',
+  en: { ex: 'exercises', ex1: 'exercise', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', dailySub: 'Hips · hamstrings · ankles', edit: 'Edit routine',
     nameL: 'Name', newName: 'New routine', add: 'Add exercise', restL: 'Rest between exercises', save: 'Save', del: 'Delete routine',
     reset: 'Reset Daily', delQ: n => `Delete “${n}”?`, resetQ: 'Reset Daily to its original exercises?',
     both: 'both sides · per side', onlyL: 'left only', onlyR: 'right only', art: { static: 'Static', dynamic: 'Dynamic' },
@@ -75,7 +75,7 @@ function steps(r) {
 }
 const workout = r => ({ name: r.name, rest: r.rest, steps: steps(r) });
 const mins = r => { const s = steps(r); return s.length ? Math.max(1, minutes({ steps: s, rest: r.rest })) : 0; };
-const countTxt = r => `${new Set(r.items.map(it => it.id)).size} ${t().ex}`;
+const countTxt = r => { const n = new Set(r.items.map(it => it.id)).size; return `${n} ${n === 1 ? t().ex1 : t().ex}`; };
 const metaTxt = r => `${countTxt(r)} · ${mins(r)} ${t().min}`;
 const thumb = r => r.items[0] ? `figure/thumbs/${r.items[0].id}.png` : '';
 function save(r) {
