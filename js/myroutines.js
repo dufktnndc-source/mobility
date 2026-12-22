@@ -6,7 +6,7 @@ import { ROUTINES, minutes } from './routines.js';
 import { startWorkout } from './player.js';
 
 const L = {
-  de: { ex: 'Übungen', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', startN: n => `${n} starten`, edit: 'Routine bearbeiten',
+  de: { ex: 'Übungen', min: 'Min', pause: 'Pause', mine: 'Meine Routine', routine: 'Routine', start: 'Starten', dailySub: 'Hüfte · Beinbeuger · Sprunggelenk', edit: 'Routine bearbeiten',
     nameL: 'Name', newName: 'Neue Routine', add: 'Übung hinzufügen', restL: 'Pause zwischen Übungen', save: 'Speichern', del: 'Routine löschen',
     reset: 'Daily zurücksetzen', delQ: n => `„${n}“ wirklich löschen?`, resetQ: 'Daily auf die ursprünglichen Übungen zurücksetzen?',
     both: 'beide Seiten · pro Seite', onlyL: 'nur links', onlyR: 'nur rechts', art: { static: 'Statisch', dynamic: 'Dynamisch' },
@@ -15,7 +15,7 @@ const L = {
     toR: 'Zu Routine hinzufügen', addB: 'Hinzufügen', added: n => `Zu ${n} hinzugefügt`, saved: 'Gespeichert', needEx: 'Füg mindestens eine Übung hinzu',
     perSide: 'pro Seite', bothShort: 'beide Seiten', empty: 'Noch keine Übungen. Tipp auf „Übung hinzufügen“.', remove: 'Entfernen', move: 'Verschieben', back: 'Zurück',
     area: { hip: 'Hüfte', hamstrings: 'Beinbeuger', thigh: 'Oberschenkel', calf: 'Waden & Füße', back: 'Rücken', shoulder: 'Schultern', neck: 'Nacken', chest: 'Brust', arms: 'Arme & Handgelenke', full: 'Ganzkörper' } },
-  en: { ex: 'exercises', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', startN: n => `Start ${n}`, edit: 'Edit routine',
+  en: { ex: 'exercises', min: 'min', pause: 'rest', mine: 'My routine', routine: 'Routine', start: 'Start', dailySub: 'Hips · hamstrings · ankles', edit: 'Edit routine',
     nameL: 'Name', newName: 'New routine', add: 'Add exercise', restL: 'Rest between exercises', save: 'Save', del: 'Delete routine',
     reset: 'Reset Daily', delQ: n => `Delete “${n}”?`, resetQ: 'Reset Daily to its original exercises?',
     both: 'both sides · per side', onlyL: 'left only', onlyR: 'right only', art: { static: 'Static', dynamic: 'Dynamic' },
@@ -98,16 +98,19 @@ const selR = () => byId(sel) || getDaily();
 function renderHome() {
   const d = getDaily(), T = t();
   window.dailyInfo = { n: new Set(d.items.map(it => it.id)).size, min: mins(d) };
-  const box = $('rg-list'); if (!box) return;
+  const tiles = document.querySelector('#v-home .tiles'); if (!tiles) return;
   const r = selR(); sel = r.id;
-  const exs = r => [...new Set(r.items.map(it => it.id))].map(exName).join(' · ');
-  box.innerHTML = all().map(x => `<button class="rg-it${x.id === sel ? ' on' : ''}" data-rt="${x.id}"><b>${esc(x.name)}</b><small>${x.id === sel ? `${mins(x)} ${T.min} · ${countTxt(x)}` : `${mins(x)} ${T.min}`}</small>${x.id === sel ? `<p>${esc(exs(x))}</p>` : ''}</button>`).join('')
-    + `<button class="rg-new" data-rt-new>${I.plus}<span>${T.newName}</span></button>`;
-  const fig = document.querySelector('#v-home .rg-fig');
-  if (fig) fig.style.backgroundImage = `url(${r.builtin ? 'figure/hero.png' : thumb(r)})`;
-  const sb = $('start-daily'); sb.disabled = !r.items.length;
-  $('rg-go-t').textContent = T.startN(r.name);
+  const exs = [...new Set(r.items.map(it => it.id))].map(exName).join(' · ');
+  $('hero-name').textContent = r.name;
+  $('daily-sub').textContent = r.builtin ? T.dailySub : (exs || T.empty);
+  $('daily-meta').textContent = metaTxt(r);
+  document.querySelector('#v-home .hero .fig').style.backgroundImage = `url(${r.builtin ? 'figure/hero.png' : thumb(r)})`;
   $('rg-edit').setAttribute('aria-label', T.edit);
+  const tile = x => `<button class="tile${x.id === sel ? ' on' : ''}" data-rt="${x.id}"><i class="th"${x.builtin ? '' : ` style="background-image:url(${thumb(x)});background-size:88%"`}></i><div><b>${esc(x.name)}</b><span>${countTxt(x)}</span></div></button>`;
+  const list = all();
+  tiles.classList.toggle('strip', list.length + 1 > 4);
+  tiles.innerHTML = list.map(tile).join('') + `<button class="tile add" data-rt-new><i class="pl">${I.plus}</i><div><b>${T.newName}</b></div></button>`;
+  $('start-daily').disabled = !r.items.length;
 }
 
 // ---------- routine screen ----------
